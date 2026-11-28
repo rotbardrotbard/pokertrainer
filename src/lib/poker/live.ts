@@ -396,16 +396,22 @@ export class LiveHand {
     const situation: 'open' | 'vsraise' = facingRaise ? 'vsraise' : 'open'
     const callers = this.callersExcluding(p)
     let act: 'raise' | 'call' | 'fold'
+    let callOk: boolean
     if (this.kind === 'holdem') {
       const chart = holdemPreflop(p.pos, this.players, situation, callers, this.raiserPos() ?? undefined)
       const cls = handClass(p.cards[0], p.cards[1])
       const f = situation === 'vsraise' ? chart.freq.get(cls) ?? null : null
       act = sampleFreq(f, holdemAction(cls, chart), this.rand)
+      callOk = chart.call.has(cls)
     } else {
       const chart = omahaPreflop(omahaGame(this.game), p.pos, this.players, situation, callers, this.raiserPos() ?? undefined)
       const f = omahaActionFreqs(omahaGame(this.game), p.cards, chart, situation)
       act = sampleFreq(f, freqDominant(f), this.rand)
+      callOk = handInRange(this.kind, p.cards, chart.callPercent)
     }
+    // Лимит агрессии: не больше трёх повышений за улицу (открытие + 3бет + 4бет).
+    // Раньше боты повышали без ограничений — префлоп доходил до 5 бет (19 → 47.5 → 100 олл-ин).
+    if (act === 'raise' && this.betCount >= 3) act = callOk ? 'call' : 'fold'
     // бесплатный чек (право большого блайнда) лучше фолда
     if (this.toCallFor(p) === 0 && act === 'fold') act = 'call'
     if (act === 'fold') this.apply(p, 'fold')
@@ -631,7 +637,7 @@ export class LiveHand {
 
   // ---- герой ----
 
-  private heroPreflopGrade(p: P): { kind: LiveActionKind; reason: string } {
+  private heroPreflopGrade(p: P, canRaise: boolean): { kind: LiveActionKind; reason: string } {
     const facingRaise = this.currentBet > BB || this.betCount > 0
     const situation: 'open' | 'vsraise' = facingRaise ? 'vsraise' : 'open'
     const callers = this.callersExcluding(p)
@@ -643,12 +649,21 @@ export class LiveHand {
       // на префлопе агрессия — всегда рейз (даже на открытии): действие героя
       // «Рейз» мапится в 'raise', грейд должен совпадать (иначе верный рейз
       // помечался бы ошибкой)
-      const act: LiveActionKind = base === 'raise' ? 'raise' : base === 'call' ? (toCall > 0 ? 'call' : 'check') : toCall > 0 ? 'fold' : 'check'
+      let act: LiveActionKind = base === 'raise' ? 'raise' : base === 'call' ? (toCall > 0 ? 'call' : 'check') : toCall > 0 ? 'fold' : 'check'
       const f = situation === 'vsraise' ? chart.freq.get(cls) ?? null : null
       const pctNote = situation === 'open'
         ? `диапазон открытия с ${p.seat} ≈ топ ${Math.round(chart.raisePct)}% рук`
         : `защита ${p.seat} против рейза с ${this.raiserPos() ?? '?'}: 3бет ≈ топ ${Math.round(chart.raisePct)}%, колл ≈ топ ${Math.round(chart.callPct)}%`
       const mixNote = f && f.raise > 0 && f.raise < 100 ? ` Частоты GTO: ${freqText(f)}.` : ''
+      // Рейз недоступен (лимит повышений исчерпан): рейз не может быть «верным»
+      // действием — иначе колл помечался бы ошибкой («Рейз до 0»)
+      if (act === 'raise' && !canRaise) {
+        act = toCall > 0 ? (chart.call.has(cls) ? 'call' : 'fold') : 'check'
+        const tail = toCall > 0
+          ? chart.call.has(cls) ? ' Лимит повышений исчерпан — вместо рейза колл.' : ' Лимит повышений исчерпан, рука вне диапазона колла — фолд.'
+          : ' Лимит повышений исчерпан — чек.'
+        return { kind: act, reason: `${cls}: ${pctNote}.${mixNote}${tail}` }
+      }
       return { kind: act, reason: `${cls}: ${pctNote}.${mixNote}` }
     }
     const game = omahaGame(this.game)
@@ -668,11 +683,19 @@ export class LiveHand {
     const reason = situation === 'open'
       ? `Рука — топ ~${topPct}% стартовых; диапазон открытия с ${p.seat} ≈ топ ${chart.openPercent}%.`
       : `Рука — топ ~${topPct}% стартовых; защита ${p.seat}: 3бет ≈ топ ${Math.round(chart.threeBetPercent)}%, колл ≈ топ ${Math.round(chart.callPercent)}%.`
+    if (act === 'raise' && !canRaise) {
+      const callOk = handInRange(game, p.cards, chart.callPercent)
+      act = toCall > 0 ? (callOk ? 'call' : 'fold') : 'check'
+      const tail = toCall > 0
+        ? callOk ? ' Лимит повышений исчерпан — вместо рейза колл.' : ' Лимит повышений исчерпан, рука вне диапазона колла — фолд.'
+        : ' Лимит повышений исчерпан — чек.'
+      return { kind: act, reason: `${reason}${tail}` }
+    }
     return { kind: act, reason }
   }
 
   /** Эквити героя и верное действие на постфлопе. */
-  private heroPostflopGrade(p: P): { kind: LiveActionKind; reason: string; eq: number; required: number } {
+  private heroPostflopGrade(p: P, canRaise: boolean): { kind: LiveActionKind; reason: string; eq: number; required: number } {
     const others = Math.max(1, this.seats.filter((q) => !q.folded && q.idx !== p.idx).length)
     let eq = 0
     for (const b of this.boards) {
@@ -684,19 +707,28 @@ export class LiveHand {
     const pot = this.pot()
     const required = toCall > 0 ? toCall / (pot + toCall) : 0
     let kind: LiveActionKind
+    let forcedCall = false
     if (toCall > 0) {
-      if (eq >= required + 0.15) kind = 'raise'
-      else if (eq >= required + 0.005) kind = 'call'
-      else kind = 'fold'
+      if (eq >= required + 0.15 && canRaise) kind = 'raise'
+      else if (eq >= required + 0.005) {
+        kind = 'call'
+        forcedCall = eq >= required + 0.15
+      } else kind = 'fold'
     } else {
-      kind = eq >= 0.62 ? 'bet' : 'check'
+      kind = eq >= 0.62 && canRaise ? 'bet' : 'check'
     }
     const eqPct = Math.round(eq * 1000) / 10
     const reqPct = Math.round(required * 1000) / 10
     const toCallText = toCall > 0
       ? `требуемое эквити ${reqPct}% (${fmt(toCall)} / (${fmt(pot)} + ${fmt(toCall)}))`
       : 'перед вами чек'
-    const verdict = kind === 'raise' ? 'ставка/рейз для вэлью' : kind === 'call' ? 'колл прибылен' : kind === 'bet' ? 'ставка для вэлью' : 'чек'
+    const verdict = kind === 'raise'
+      ? 'ставка/рейз для вэлью'
+      : kind === 'call'
+        ? forcedCall
+          ? 'рейз недоступен (лимит повышений исчерпан) — колл для вэлью'
+          : 'колл прибылен'
+        : kind === 'bet' ? 'ставка для вэлью' : 'чек'
     const reason =
       `Эквити ${eqPct}% против ${others} ${others === 1 ? 'случайной руки' : 'случайных рук'} (${this.boards.length > 1 ? 'среднее по доскам' : 'одна доска'}), ${toCallText} — ${verdict}. ` +
       'Эквити считается против случайных рук: против реального диапазона бэттера оно ниже — решение может отличаться (чаще фолд).'
@@ -709,14 +741,21 @@ export class LiveHand {
     const p = this.hero()
     const toCall = this.toCallFor(p)
     const pot = this.pot()
-    const canRaise = this.betCount < 3
+    // Рейз доступен, пока не исчерпан лимит повышений (3 за улицу) И стек
+    // позволяет превысить текущую ставку: против олл-ина равного стеку «рейз» —
+    // на самом деле колл, раньше он показывался как «Рейз до 0»/«Рейз до X» без смысла.
+    const canRaise = this.betCount < 3 && p.streetBet + p.stack > this.currentBet
     const target = canRaise
       ? Math.min(defaultRaiseTo(pot, this.currentBet, this.lastRaiseSize, this.street === 'preflop', this.betCount), p.streetBet + p.stack)
       : 0
     const raiseAllIn = target >= roundHalf(p.streetBet + p.stack)
     const streetName = STREET_NAMES_RU[this.street]
+    // на префлопе без повышений «ставка» — это большой блайнд, не бет
+    const betLabel = this.street === 'preflop' && this.betCount === 0 && this.currentBet <= BB
+      ? `большой блайнд ${fmt(this.currentBet)} bb`
+      : `ставка ${fmt(this.currentBet)} bb`
     const prompt = toCall > 0
-      ? `${streetName}: перед вами ставка ${fmt(this.currentBet)} bb (банк ${fmt(pot)} bb). Ваше действие?`
+      ? `${streetName}: перед вами ${betLabel} (банк ${fmt(pot)} bb). Ваше действие?`
       : `${streetName}: ход за вами, банк ${fmt(pot)} bb. Ваше действие?`
     return {
       toCall,
@@ -737,14 +776,17 @@ export class LiveHand {
     const opts = this.heroOptions()
     if (!opts) return
     const p = this.hero()
+    // грейд знает, доступен ли рейз: недоступный рейз не может быть «верным» действием
     const best: { kind: LiveActionKind; reason: string; eq?: number; required?: number } =
-      this.street === 'preflop' ? this.heroPreflopGrade(p) : this.heroPostflopGrade(p)
+      this.street === 'preflop'
+        ? this.heroPreflopGrade(p, opts.canRaise)
+        : this.heroPostflopGrade(p, opts.canRaise)
     this.heroTurns++
     const chosenKind: LiveActionKind = kind === 'raise' ? (this.currentBet > 0 ? 'raise' : 'bet') : kind
     const chosenText = chosenKind === 'raise' || chosenKind === 'bet'
       ? actionText(chosenKind, opts.raiseTo)
       : actionText(kind, kind === 'call' ? opts.callAmount : 0)
-    const bestText = actionText(best.kind, best.kind === 'raise' || best.kind === 'bet' ? opts.raiseTo : opts.toCall)
+    const bestText = actionText(best.kind, best.kind === 'raise' || best.kind === 'bet' ? opts.raiseTo : opts.callAmount)
     this.decisions.push({
       street: this.street,
       prompt: opts.prompt,
@@ -759,7 +801,7 @@ export class LiveHand {
     this.awaitingHeroFlag = false
     if (kind === 'fold') this.apply(p, 'fold')
     else if (kind === 'check') this.apply(p, 'check')
-    else if (kind === 'call') this.apply(p, 'call')
+    else if (kind === 'call') this.apply(p, opts.toCall > 0 ? 'call' : 'check')
     else this.apply(p, this.currentBet > 0 ? 'raise' : 'bet', opts.raiseTo)
   }
 

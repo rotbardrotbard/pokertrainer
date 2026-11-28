@@ -533,13 +533,20 @@ function buildPostflopStreet(
     bestOmahaHand(hero, b2).best,
   ]
   let correct: OmahaSimAction
-  if (sim.total >= required + 0.14) correct = 'raise'
+  // стек 100: ставку ≥ стека рейзить нельзя (только колл/фолд);
+  // рейз не может превышать стек (олл-ин)
+  const canRaise = bet < 100
+  const raiseTo = Math.min(Math.round(bet * 2.5), 100)
+  if (!canRaise) correct = sim.total >= required + 0.01 ? 'call' : 'fold'
+  else if (sim.total >= required + 0.14) correct = 'raise'
   else if (sim.total >= required + 0.01) correct = 'call'
   else correct = 'fold'
   const verdict = correct === 'raise'
     ? 'рейз для вэлью — эквити сильно выше требуемого'
     : correct === 'call'
-      ? 'колл прибылен — эквити выше требуемых пот-оддсов'
+      ? canRaise
+        ? 'колл прибылен — эквити выше требуемых пот-оддсов'
+        : 'колл — рейз невозможен (ставка ≥ стека), эквити выше требуемых пот-оддсов'
       : 'фолд — колл теряет деньги'
   // GTO-ориентир по общей улице
   const gtoStreet: 'flop' | 'turn' | 'river' = street === 3 ? 'flop' : street === 4 ? 'turn' : 'river'
@@ -558,7 +565,11 @@ function buildPostflopStreet(
     handPct: null,
     gtoHint: `${tier.tier} — против ставки: ${tier.facingBet.toLowerCase()}`,
     prompt: `${cap(sRu)}. Оппонент ставит ${bet} bb в банк ${pot} bb на обе доски. Ваше действие?`,
-    actionLabels: { fold: 'Фолд', call: `Колл ${bet} bb`, raise: `Рейз до ${Math.round(bet * 2.5)} bb` },
+    actionLabels: {
+      fold: 'Фолд',
+      call: `Колл ${bet} bb${bet >= 100 ? ' (олл-ин)' : ''}`,
+      raise: `Рейз до ${raiseTo} bb${raiseTo >= 100 ? ' (олл-ин)' : ''}`,
+    },
     correctAction: correct,
     pot,
     bet,

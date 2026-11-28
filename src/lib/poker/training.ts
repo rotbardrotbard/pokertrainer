@@ -705,6 +705,8 @@ export function genPostflopScenario(): SimScenarioBase {
   const streetLabel = boardN === 3 ? 'Флоп' : 'Терн'
   const street = boardN === 3 ? 'флоп' : 'терн'
   const betDesc = betMult === 0.5 ? 'половину банка' : betMult === 0.75 ? '3/4 банка' : 'размер банка'
+  // рейз не превышает стек (100 bb) — раньше подпись доходила до «Рейз до 200 bb»
+  const raiseTo = Math.min(Math.round(bet * 2.5), 100)
 
   const explanation =
     correctAction === 'raise'
@@ -719,7 +721,7 @@ export function genPostflopScenario(): SimScenarioBase {
     board,
     position: 'BB',
     prompt: `${streetLabel}. Оппонент ставит ${bet} bb (${betDesc}) в банк ${pot} bb. Ваше действие?`,
-    actionLabels: { fold: 'Фолд', call: `Колл ${bet} bb`, raise: `Рейз до ${bet * 2.5} bb` },
+    actionLabels: { fold: 'Фолд', call: `Колл ${bet} bb${bet >= 100 ? ' (олл-ин)' : ''}`, raise: `Рейз до ${raiseTo} bb${raiseTo >= 100 ? ' (олл-ин)' : ''}` },
     correctAction,
     explanation,
     detail: [

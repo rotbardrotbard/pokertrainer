@@ -335,7 +335,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
         <Card className="border-emerald-600/40 bg-emerald-950/20">
           <CardContent className="p-4 flex flex-col gap-3">
             <p className="text-sm text-stone-200">{snap.options.prompt}</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className={`grid gap-2 ${snap.options.canRaise ? 'grid-cols-3' : 'grid-cols-2'}`}>
               <Button
                 variant="outline"
                 disabled={!snap.options.canFold}
@@ -352,14 +352,15 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
               >
                 {snap.options.canCheck ? 'Чек' : `Колл ${snap.options.callAmount} bb`}
               </Button>
-              <Button
-                variant="outline"
-                disabled={!snap.options.canRaise}
-                onClick={() => { hand.heroAction('raise'); setTick((t) => t + 1) }}
-                className="border-stone-600 text-stone-200 hover:bg-stone-800 hover:text-white"
-              >
-                {snap.options.canCheck ? 'Бет' : 'Рейз'} до {snap.options.raiseTo} bb{snap.options.raiseAllIn ? ' (олл-ин)' : ''}
-              </Button>
+              {snap.options.canRaise && (
+                <Button
+                  variant="outline"
+                  onClick={() => { hand.heroAction('raise'); setTick((t) => t + 1) }}
+                  className="border-stone-600 text-stone-200 hover:bg-stone-800 hover:text-white"
+                >
+                  {snap.options.canCheck ? 'Бет' : 'Рейз'} до {snap.options.raiseTo} bb{snap.options.raiseAllIn ? ' (олл-ин)' : ''}
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>

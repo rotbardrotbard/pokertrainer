@@ -269,13 +269,19 @@ function genPostflopScenario(forceStreet?: 3 | 4 | 5): OmahaSimScenarioSingle {
     const street = n === 3 ? 'флоп' : n === 4 ? 'терн' : 'ривер'
     const res = bestOmahaHand(hero, board)
     let correct: OmahaSimAction
-    if (sim.eq >= required + 0.14) correct = 'raise'
+    // стек 100: рейз не превышает стек (олл-ин); ставка ≥ стека рейзиться не может
+    const canRaise = bet < 100
+    const raiseTo = Math.min(Math.round(bet * 2.5), 100)
+    if (!canRaise) correct = sim.eq >= required + 0.01 ? 'call' : 'fold'
+    else if (sim.eq >= required + 0.14) correct = 'raise'
     else if (sim.eq >= required + 0.01) correct = 'call'
     else correct = 'fold'
     const verdict = correct === 'raise'
       ? 'рейз для вэлью — эквити сильно выше требуемого'
       : correct === 'call'
-        ? 'колл прибылен — эквити выше требуемых пот-оддсов'
+        ? canRaise
+          ? 'колл прибылен — эквити выше требуемых пот-оддсов'
+          : 'колл — рейз невозможен (ставка ≥ стека), эквити выше требуемых пот-оддсов'
         : 'фолд — колл теряет деньги'
     // GTO-ориентир по улице
     const gtoStreet: 'flop' | 'turn' | 'river' = n === 3 ? 'flop' : n === 4 ? 'turn' : 'river'
@@ -291,7 +297,11 @@ function genPostflopScenario(forceStreet?: 3 | 4 | 5): OmahaSimScenarioSingle {
       handPct: null,
       gtoHint: `${tier.tier} — против ставки: ${tier.facingBet.toLowerCase()}`,
       prompt: `${street.charAt(0).toUpperCase()}${street.slice(1)}. Оппонент ставит ${bet} bb в банк ${pot} bb. Ваше действие?`,
-      actionLabels: { fold: 'Фолд', call: `Колл ${bet} bb`, raise: `Рейз до ${Math.round(bet * 2.5)} bb` },
+      actionLabels: {
+        fold: 'Фолд',
+        call: `Колл ${bet} bb${bet >= 100 ? ' (олл-ин)' : ''}`,
+        raise: `Рейз до ${raiseTo} bb${raiseTo >= 100 ? ' (олл-ин)' : ''}`,
+      },
       correctAction: correct,
       pot,
       bet,

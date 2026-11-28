@@ -231,7 +231,7 @@ console.log('=== 9. Грейд префлопа: открытие = рейз, п
       if (anyHand.street === 'preflop' && anyHand.currentBet <= BB && anyHand.betCount === 0) {
         // открытый спот: никто не повышал, герой решает до лимпа/рейза
         openSpots++
-        const grade = anyHand.heroPreflopGrade(anyHand.hero())
+        const grade = anyHand.heroPreflopGrade(anyHand.hero(), s.options?.canRaise ?? true)
         if (grade.kind === 'bet') {
           betGrades++
           bad++

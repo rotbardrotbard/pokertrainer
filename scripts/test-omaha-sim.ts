@@ -201,9 +201,12 @@ function hasDuplicates(cards: Card[]): boolean {
         assert(s.heroHands![0] === n1 && s.heroHands![1] === n2, `heroHands match #${t}`)
         // эквити в разумных пределах
         assert(s.sim!.total > 0 && s.sim!.total < 1, 'equity range')
-        // правильное действие согласовано с эквити и пот-оддсами
+        // правильное действие согласовано с эквити и пот-оддсами;
+        // при ставке ≥ стека рейз невозможен — только колл/фолд
         const req = s.bet / (s.pot + 2 * s.bet)
-        const expected: 'fold' | 'call' | 'raise' = s.sim!.total >= req + 0.14 ? 'raise' : s.sim!.total >= req + 0.01 ? 'call' : 'fold'
+        const expected: 'fold' | 'call' | 'raise' = s.bet >= s.stack
+          ? s.sim!.total >= req + 0.01 ? 'call' : 'fold'
+          : s.sim!.total >= req + 0.14 ? 'raise' : s.sim!.total >= req + 0.01 ? 'call' : 'fold'
         assert(s.correctAction === expected, `postflop action match #${t}: ${s.correctAction} vs ${expected}`)
       } else {
         assert(s.boards === null && s.sim === null, 'preflop no boards')
@@ -371,9 +374,11 @@ function hasDuplicates(cards: Card[]): boolean {
         assert(s.pot === prev.pot + 2 * prev.bet, `pot grows: ${s.pot} vs ${prev.pot + 2 * prev.bet}`)
         assert(s.bet >= 1 && s.bet <= s.stack, `bet within stack: ${s.bet}`)
         assert(!hasDuplicates([...s.hero, ...s.boards![0], ...s.boards![1]]), `no dup street ${street}`)
-        // решение согласовано с эквити и промптом улицы
+        // решение согласовано с эквити и промптом улицы; ставка ≥ стека — рейз невозможен
         const req = s.bet / (s.pot + 2 * s.bet)
-        const expected: 'fold' | 'call' | 'raise' = s.sim!.total >= req + 0.14 ? 'raise' : s.sim!.total >= req + 0.01 ? 'call' : 'fold'
+        const expected: 'fold' | 'call' | 'raise' = s.bet >= s.stack
+          ? s.sim!.total >= req + 0.01 ? 'call' : 'fold'
+          : s.sim!.total >= req + 0.14 ? 'raise' : s.sim!.total >= req + 0.01 ? 'call' : 'fold'
         assert(s.correctAction === expected, `action match street ${street}`)
         const w = street === 3 ? 'Флоп.' : street === 4 ? 'Терн.' : 'Ривер.'
         assert(s.prompt.startsWith(w), `prompt street label ${street}: ${s.prompt.slice(0, 10)}`)
