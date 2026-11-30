@@ -1,55 +1,49 @@
 'use client'
 
-// Теория покера: аутсы и правило 2 и 4, пот-оддсы, EV и блеф, MDF и SPR
+// Теория покера: 16 тем — от правил и комбинаций до имплайд-оддсов, блокеров и PLO
 import { useState } from 'react'
-import { BookOpen, Sigma, Percent, ShieldCheck } from 'lucide-react'
+import {
+  BookOpen, Sigma, Percent, ShieldCheck, BookMarked, ListOrdered, Compass, Map,
+  TrendingUp, Layers, Grid3x3, Route, Repeat, Crosshair, Users, Spade,
+} from 'lucide-react'
 import { TrainerShell, ScenarioCard } from './TrainerShell'
 import { CardRow } from './PlayingCard'
+import { Section, DataTable } from './TheoryParts'
 import { parseCard } from '@/lib/poker/cards'
 import { cn } from '@/lib/utils'
 
-type TopicId = 'outs' | 'potOdds' | 'ev' | 'defense'
+import {
+  RulesTopic, HandRanksTopic, PositionsTopic, PreflopTopic, AggressionTopic,
+  RangesTheoryTopic, TexturesTopic, StreetsTopic, ImpliedTopic, BlockersTopic,
+  MultiwayTopic, PloTopic,
+} from './TheoryTopicsExtra'
+
+type TopicId =
+  | 'outs' | 'potOdds' | 'ev' | 'defense'
+  | 'rules' | 'handRanks' | 'positions' | 'preflop' | 'aggro' | 'ranges'
+  | 'textures' | 'streets' | 'implied' | 'blockers' | 'multiway' | 'plo'
 
 const TOPICS: Array<{ id: TopicId; label: string; icon: typeof BookOpen }> = [
+  // основы
+  { id: 'rules', label: 'Правила и структура', icon: BookMarked },
+  { id: 'handRanks', label: 'Комбинации', icon: ListOrdered },
+  { id: 'positions', label: 'Позиции', icon: Compass },
+  // префлоп
+  { id: 'preflop', label: 'Префлоп-стратегия', icon: Map },
+  { id: 'aggro', label: '3бет, 4бет, блайнды', icon: TrendingUp },
+  { id: 'ranges', label: 'Диапазоны и чтение рук', icon: Layers },
+  // постфлоп
+  { id: 'textures', label: 'Текстуры досок', icon: Grid3x3 },
+  { id: 'streets', label: 'Флоп, тёрн, ривер', icon: Route },
   { id: 'outs', label: 'Аутсы и правило 2 и 4', icon: BookOpen },
   { id: 'potOdds', label: 'Пот-оддсы и эквити', icon: Sigma },
+  { id: 'implied', label: 'Имплайд-оддсы', icon: Repeat },
   { id: 'ev', label: 'EV и блеф', icon: Percent },
   { id: 'defense', label: 'MDF и SPR', icon: ShieldCheck },
+  { id: 'blockers', label: 'Блокеры и комбинаторика', icon: Crosshair },
+  { id: 'multiway', label: 'Мультипоты', icon: Users },
+  { id: 'plo', label: 'PLO4 и PLO5', icon: Spade },
 ]
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h2 className="text-lg sm:text-xl font-normal text-stone-100">{title}</h2>
-      {children}
-    </div>
-  )
-}
-
-function DataTable({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
-  return (
-    <div className="overflow-x-auto rounded-lg border border-stone-700/70">
-      <table className="w-full text-xs sm:text-sm">
-        <thead>
-          <tr className="bg-stone-900/80">
-            {head.map((h, i) => (
-              <th key={i} className="px-2.5 py-2 text-left font-normal text-stone-300 whitespace-nowrap">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i} className={i % 2 === 0 ? 'bg-stone-900/40' : 'bg-transparent'}>
-              {r.map((c, j) => (
-                <td key={j} className={cn('px-2.5 py-1.5 text-stone-300 whitespace-nowrap', j === 0 && 'text-stone-100')}>{c}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
 
 const c = parseCard
 
@@ -276,7 +270,7 @@ export function TheoryView({ onBack }: { onBack: () => void }) {
   return (
     <TrainerShell
       title="Теория покера"
-      subtitle="Аутсы, пот-оддсы, EV, MDF и SPR — краткий справочник с примерами"
+      subtitle="16 тем: правила и комбинации, позиции и префлоп, текстуры, оддсы, блокеры, мультипоты и PLO"
       onBack={onBack}
     >
       <div className="flex flex-wrap gap-2">
@@ -299,10 +293,22 @@ export function TheoryView({ onBack }: { onBack: () => void }) {
           )
         })}
       </div>
+      {topic === 'rules' && <RulesTopic />}
+      {topic === 'handRanks' && <HandRanksTopic />}
+      {topic === 'positions' && <PositionsTopic />}
+      {topic === 'preflop' && <PreflopTopic />}
+      {topic === 'aggro' && <AggressionTopic />}
+      {topic === 'ranges' && <RangesTheoryTopic />}
+      {topic === 'textures' && <TexturesTopic />}
+      {topic === 'streets' && <StreetsTopic />}
       {topic === 'outs' && <OutsTopic />}
       {topic === 'potOdds' && <PotOddsTopic />}
+      {topic === 'implied' && <ImpliedTopic />}
       {topic === 'ev' && <EvTopic />}
       {topic === 'defense' && <DefenseTopic />}
+      {topic === 'blockers' && <BlockersTopic />}
+      {topic === 'multiway' && <MultiwayTopic />}
+      {topic === 'plo' && <PloTopic />}
     </TrainerShell>
   )
 }

@@ -221,7 +221,7 @@ function genVsRaiseScenario(): OmahaSimScenarioSingle {
     handPct,
     gtoHint: null,
     prompt: `${villainPos} открывается рейзом до ${openSize}bb (стол ${players}-max). Вы на ${POSITION_NAMES_RU[pos]}. Ваше действие?`,
-    actionLabels: { fold: 'Фолд', call: `Колл ${openSize}bb`, raise: '3бет до 12bb' },
+    actionLabels: { fold: 'Фолд', call: `Колл ${openSize}bb`, raise: '3бет до 10.5bb' },
     correctAction: correct,
     altAction,
     altFreq,

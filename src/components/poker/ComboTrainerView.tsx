@@ -29,12 +29,12 @@ export function ComboTrainerView({ onBack }: { onBack: () => void }) {
       <TrainerShell title="Какая комбинация?" subtitle="Быстро узнавайте силу собранной руки" trainerId="combo" onBack={onBack}>
         <ScenarioCard>
           <p className="text-sm text-stone-300">
-            Из 7 карт нужно мгновенно определять лучшую 5-карточную комбинацию.
+            Из карт героя и доски нужно мгновенно определять лучшую 5-карточную комбинацию.
             Этот навык нужен для чтения доски и принятия решений на постфлопе.
           </p>
           <ul className="text-xs text-stone-400 list-disc pl-4 flex flex-col gap-1">
             <li>Иерархия: старшая карта → пара → две пары → сет → стрит → флеш → фулл-хаус → каре → стрит-флеш</li>
-            <li>Из 7 карт всегда берутся только лучшие 5</li>
+            <li>Из 5–7 карт (2 ваши + доска 3–5 карт) всегда берутся только лучшие 5</li>
           </ul>
           <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
             Начать сессию
@@ -51,11 +51,11 @@ export function ComboTrainerView({ onBack }: { onBack: () => void }) {
     <TrainerShell title="Какая комбинация?" subtitle="Быстро узнавайте силу собранной руки" trainerId="combo" onBack={onBack}>
       <ScenarioCard>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-20">Ваши карты</span>
             <CardRow cards={question.hero} size="md" />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-20">Доска</span>
             <CardRow cards={question.board} size="md" />
           </div>

@@ -474,7 +474,7 @@ function PreflopHoldem({
         <LegendHoldem situation={situation} />
         <p className="text-xs text-stone-400">
           {situation === 'open'
-            ? `Открытие с ${pos} за столом ${players}-max${opponents > 0 ? ` против ${opponents} лимпов: рейз чуть тайтовее` : ''} — отдельный чарт под этот размер стола.`
+            ? `Открытие с ${pos} за столом ${players}-max — отдельный чарт под этот размер стола.`
             : `Защита ${pos} против открытия с ${raiser} за столом ${players}-max${opponents > 1 ? ` и ${opponents - 1} колл${opponents - 1 === 1 ? 'ом' : 'ами'}` : ''}. В ячейке микса цифры — доли действий: 3бет·колл·фолд.`}
         </p>
         <NotesList notes={notes} />
@@ -585,7 +585,7 @@ function PreflopOmaha({
 
         <p className="text-xs text-stone-400">
           {situation === 'open'
-            ? `Открытие с ${pos} (${game === 'omaha4' ? 'PLO4' : 'PLO5'}) за столом ${players}-max${opponents > 0 ? ` против ${opponents} лимп${opponents === 1 ? 'а' : 'ов'}: чуть тайтовее` : ''} — отдельный чарт под этот размер стола.`
+            ? `Открытие с ${pos} (${game === 'omaha4' ? 'PLO4' : 'PLO5'}) за столом ${players}-max — отдельный чарт под этот размер стола.`
             : `Защита ${pos} против открытия с ${raiser} (${game === 'omaha4' ? 'PLO4' : 'PLO5'}, стол ${players}-max)${opponents > 1 ? ` и ${opponents - 1} колл${opponents - 1 === 1 ? 'ом' : 'ами'}` : ''}.`}
         </p>
         <NotesList notes={notes} />

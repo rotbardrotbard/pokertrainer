@@ -604,7 +604,7 @@ export function genOpenScenario(): SimScenarioBase {
 export function genVsRaiseScenario(): SimScenarioBase {
   const order: Position[] = ['UTG', 'MP', 'CO', 'BTN', 'SB', 'BB']
   const heroIdx = 1 + ri(5) // MP..BB
-  const villainIdx = ri(Math.min(heroIdx, 4)) // рейзер — UTG..BTN, всегда раньше героя
+  const villainIdx = ri(heroIdx) // рейзер — любой, действовавший раньше героя (у BB — вплоть до SB)
   const villainPos = order[villainIdx]
   const heroPos = order[heroIdx]
   const deck = shuffledDeck()

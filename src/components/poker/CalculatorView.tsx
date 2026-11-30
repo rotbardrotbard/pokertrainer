@@ -43,19 +43,33 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
   const [sim, setSim] = useState<SimState>({ running: false, progress: 0, result: null })
   const cancelRef = useRef(false)
   const timersRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // идентификатор запуска: защищает от «старых» цепочек расчёта после смены входных данных
+  const runIdRef = useRef(0)
 
   const hc = HOLE_COUNT[game]
 
   useEffect(() => () => {
+    runIdRef.current++
     cancelRef.current = true
     if (timersRef.current) clearTimeout(timersRef.current)
   }, [])
 
+  /** Отменить активный расчёт: вызывается при любом изменении входных данных. */
+  function cancelSim() {
+    runIdRef.current++
+    cancelRef.current = true
+    if (timersRef.current) {
+      clearTimeout(timersRef.current)
+      timersRef.current = null
+    }
+    setSim({ running: false, progress: 0, result: null })
+  }
+
   function changeGame(g: GameKind) {
+    cancelSim()
     setGame(g)
     setCards({})
     setActiveSlot('hero0')
-    setSim({ running: false, progress: 0, result: null })
   }
 
   const usedCodes = useMemo(() => {
@@ -71,6 +85,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
     const code = RANK_CHARS[c.r - 2] + 'shdc'[c.s]
     // карта уже стоит в другом слоте — не ставить
     if (usedCodes.has(code)) return
+    cancelSim()
     setCards((prev) => ({ ...prev, [activeSlot]: c }))
     // автоматически перейти к следующему пустому слоту (порядок как на экране)
     const order: SlotId[] = [...heroSlots(game), ...(opponents === 1 ? vilSlots(game) : []), ...BOARD_SLOTS]
@@ -80,13 +95,13 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
   }
 
   function clearSlot(s: SlotId) {
+    cancelSim()
     setCards((prev) => {
       const next = { ...prev }
       delete next[s]
       return next
     })
     setActiveSlot(s)
-    setSim({ running: false, progress: 0, result: null })
   }
 
   const hero = heroSlots(game).map((s) => cards[s]).filter(Boolean) as PokerCard[]
@@ -98,6 +113,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
 
   function run() {
     if (!canCompute || sim.running) return
+    const myId = ++runIdRef.current
     cancelRef.current = false
     setSim({ running: true, progress: 0, result: null })
     const total = recommendedIterations(game, opponents)
@@ -120,7 +136,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
     const acc = { win: 0, tie: 0, lose: 0, heroCats: new Array(9).fill(0), iters: 0 }
 
     function step() {
-      if (cancelRef.current) return
+      if (cancelRef.current || runIdRef.current !== myId) return
       const res = simulateEquity({
         ...simOpts,
         iterations: chunk,
@@ -206,8 +222,8 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
               key={n}
               type="button"
               onClick={() => {
+                cancelSim()
                 setOpponents(n)
-                setSim({ running: false, progress: 0, result: null })
                 if (n > 1) {
                   // слоты оппонента скрываются — их карты и активный слот сбрасываем
                   setCards((prev) => {
@@ -300,9 +316,9 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
           <Button
             variant="outline"
             onClick={() => {
+              cancelSim()
               setCards({})
               setActiveSlot('hero0')
-              setSim({ running: false, progress: 0, result: null })
             }}
             className="border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700"
           >
@@ -391,7 +407,7 @@ function SlotRow({
   onClear: (s: SlotId) => void
 }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="text-xs text-stone-400 w-28 shrink-0">{label}</span>
       <div className="flex gap-1.5">
         {slotIds.map((id) => (

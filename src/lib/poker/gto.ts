@@ -299,7 +299,7 @@ export function analyzeBoardTexture(board: Card[]): BoardTexture {
   if (monotone) parts.push('моно-масть')
   else if (twoTone) parts.push('двухмастная')
   else parts.push('радуга')
-  if (paired) parts.push(trips ? 'спаренная' : 'спаренная')
+  if (paired) parts.push(trips ? 'трипс на доске' : 'спаренная')
   if (straightPossible) parts.push('стрит-возможен')
   const label = parts.join(' · ')
 
@@ -307,7 +307,8 @@ export function analyzeBoardTexture(board: Card[]): BoardTexture {
   if (monotone) notes.push('одна масть на доске: блефам нечего усиливать, играют только натс-флеши и руки с тузом масти')
   else if (twoTone) notes.push('масть на доске: флеш-дро живы, полу-блефы сохраняют эквити')
   else notes.push('без масти: блефы работают лучше, слабые готовые руки коллируют реже')
-  if (paired) notes.push('пара на доске: у оппонентов меньше комбинаций, ставки можно делать дешевле')
+  if (paired && !trips) notes.push('пара на доске: у оппонентов меньше комбинаций, ставки можно делать дешевле')
+  if (trips) notes.push('трипс на доске: фулл-хаусы и каре вероятнее, топ-пары недостаточно сильны для трёх улиц вэлью')
   if (straightPossible) notes.push('доска связана: сильные руки защищают банк от стрит-дро')
   if (!straightPossible && !paired && rainbow) notes.push('сухая доска: чаще блеф и мелкие банки, границы коллов ниже')
 
@@ -793,7 +794,7 @@ export function preflopNotes(game: GameKind, pos: Position, situation: 'open' | 
       } else {
         notes.push(`Против открытия с ${rp} за столом ${players}-max: 3бет ≈ топ ${chart.raisePct.toFixed(0)}% рук, колл ≈ топ ${chart.callPct.toFixed(0)}%.`)
       }
-      notes.push('Ширина защиты зависит от позиции рейзера: BB против BTN/SB коллирует примерно в 1,5–2 раза больше рук, чем против UTG.')
+      notes.push('Ширина защиты зависит от позиции рейзера: BB против BTN/SB коллирует в 1,4–2,4 раза больше рук, чем против UTG.')
       notes.push('Против рейза: премиум — 3бет, играбельные — колл, пограничные — микс, слабые — фолд.')
       if (callers > 0) notes.push(`Рейз уже поддержали ${callers} ${callers === 1 ? 'игрок' : 'игрока'}: коллы требуют более сильных рук, мультпот — для натс-потенциала.`)
       if (pos === 'BB') notes.push('BB защищается шире всех — колл со скидкой блайнда.')

@@ -802,7 +802,10 @@ export class LiveHand {
     if (kind === 'fold') this.apply(p, 'fold')
     else if (kind === 'check') this.apply(p, 'check')
     else if (kind === 'call') this.apply(p, opts.toCall > 0 ? 'call' : 'check')
-    else this.apply(p, this.currentBet > 0 ? 'raise' : 'bet', opts.raiseTo)
+    else if (opts.canRaise) this.apply(p, this.currentBet > 0 ? 'raise' : 'bet', opts.raiseTo)
+    // защита: рейз недоступен (лимит повышений/стек) — трактуем как колл/чек,
+    // иначе apply() с target=0 распаивал бы ставки и «увеличивал» стек
+    else this.apply(p, opts.toCall > 0 ? 'call' : 'check')
   }
 
   // ---- шаг анимации ----

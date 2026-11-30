@@ -21,6 +21,8 @@ import { CalendarView } from '@/components/poker/CalendarView'
 import { AchievementsView } from '@/components/poker/AchievementsView'
 import { LiveGameView } from '@/components/poker/LiveGameView'
 import type { GtoInitial } from '@/components/poker/GtoView'
+import { useStats } from '@/store/stats'
+import { useLiveStats } from '@/store/liveStats'
 
 export default function Home() {
   const [view, setView] = useState<ViewId>('home')
@@ -32,6 +34,13 @@ export default function Home() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [view])
+
+  // ре-гидрация localStorage-статистики после монтирования:
+  // в сторах включён skipHydration, чтобы SSR-разметка не расходилась с клиентом
+  useEffect(() => {
+    useStats.persist.rehydrate()
+    useLiveStats.persist.rehydrate()
+  }, [])
 
   function back() {
     setView('home')
@@ -85,6 +94,6 @@ export default function Home() {
     case 'donate':
       return <DonateView onBack={back} />
     default:
-      return <HomeView onSelect={setView} openCat={openCat} onOpenCat={setOpenCat} />
+      return <HomeView onSelect={(v) => { if (v === 'gto') setGtoInit(null); setView(v) }} openCat={openCat} onOpenCat={setOpenCat} />
   }
 }

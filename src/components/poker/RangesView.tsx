@@ -61,7 +61,9 @@ export function RangesView({ onBack }: { onBack: () => void }) {
 
   let pctLabel = ''
   if (mode === 'open') {
-    pctLabel = `≈ ${rangePercent(openSet).toFixed(0)}% всех рук · стол ${players}-max`
+    pctLabel = effectivePos === 'BB'
+      ? `рейз ≈ ${rangePercent(openSet).toFixed(0)}% рук, остальное — чек · стол ${players}-max`
+      : `≈ ${rangePercent(openSet).toFixed(0)}% всех рук · стол ${players}-max`
   } else if (chart) {
     pctLabel = `3бет ≈ ${chart.threeBetPct.toFixed(0)}% · колл ≈ ${chart.callPct.toFixed(0)}% против открытия с ${effectiveRaiser} (стол ${players}-max)`
   }
@@ -70,7 +72,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
     <TrainerShell
       title="Диапазоны префлоп"
       subtitle={`Упрощённые GTO-чарты для столов 2–9-max, стек 100bb: отдельный чарт под каждый размер`}
-      trainerId="sim"
+      trainerId="ranges"
       onBack={onBack}
     >
       <div className="flex flex-wrap gap-1.5 items-center">
@@ -141,7 +143,9 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           <div>
             <h2 className="text-base font-normal text-stone-100">
               {mode === 'open'
-                ? `Открытие рейза с ${POSITION_NAMES_RU[effectivePos]} (${players}-max)`
+                ? effectivePos === 'BB'
+                  ? `BB после лимпов: чек или рейз (${players}-max)`
+                  : `Открытие рейза с ${POSITION_NAMES_RU[effectivePos]} (${players}-max)`
                 : `Защита ${POSITION_NAMES_RU[effectivePos]} против открытия с ${effectiveRaiser}`}
             </h2>
             <p className="text-xs text-stone-400">{pctLabel}</p>
@@ -150,7 +154,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           <RangeLegend />
           <p className="text-xs text-stone-500">
             Чарты упрощены для обучения: для каждого размера стола задана своя ширина открытия; диапазон защиты
-            зависит от позиции рейзера — против поздних открытий (CO/BTN/SB) коллы в 1,5–2 раза шире, чем против UTG.
+            зависит от позиции рейзера — против поздних открытий (CO/BTN/SB) коллы в 1,4–2,4 раза шире, чем против UTG.
             В реальной GTO-стратегии многие руки играются смешанно (часть комбинаций — рейз, часть — фолд/колл).
           </p>
         </div>

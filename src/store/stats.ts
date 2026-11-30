@@ -2,9 +2,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type TrainerId = 'sim' | 'omahaSim' | 'math' | 'outs' | 'ev' | 'winner' | 'combo' | 'omaha' | 'omaha4' | 'omaha5' | 'omaha4sim' | 'omaha5sim'
+export type TrainerId = 'sim' | 'omahaSim' | 'math' | 'outs' | 'ev' | 'winner' | 'combo' | 'omaha' | 'omaha4' | 'omaha5' | 'omaha4sim' | 'omaha5sim' | 'ranges'
 
-export const TRAINER_IDS: TrainerId[] = ['sim', 'omahaSim', 'math', 'outs', 'ev', 'winner', 'combo', 'omaha', 'omaha4', 'omaha5', 'omaha4sim', 'omaha5sim']
+export const TRAINER_IDS: TrainerId[] = ['sim', 'omahaSim', 'math', 'outs', 'ev', 'winner', 'combo', 'omaha', 'omaha4', 'omaha5', 'omaha4sim', 'omaha5sim', 'ranges']
 
 // ===== Модель XP (уровни достижений) =====
 // XP строится на трёх факторах: верные ответы, серия дней без пропуска,
@@ -267,11 +267,15 @@ export const useStats = create<StatsState>()(
         answerStreak: 0,
         bestAnswerStreak: 0,
         streak: 0,
+        bestStreak: 0,
         lastPlayedDate: null,
       }),
     }),
     {
       name: 'poker-trainer-stats',
+      // ре-гидрация вручную после монтирования приложения (page.tsx):
+      // иначе SSR-разметка расходится с localStorage и React падает на гидрации
+      skipHydration: true,
       // мержим сохранение с актуальной схемой, чтобы новые режимы не ломали старые данные
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<StatsState>

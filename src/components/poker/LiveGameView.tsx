@@ -307,7 +307,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
       <div className="rounded-lg border border-stone-800 bg-stone-900/50 px-3 py-2 min-h-[64px]">
         <div className="flex flex-col gap-0.5">
           {snap.log.slice(-5).map((line, i) => (
-            <p key={i} className="text-[11px] text-stone-400 leading-snug">{line}</p>
+            <p key={`${i}|${line}`} className="text-[11px] text-stone-400 leading-snug">{line}</p>
           ))}
         </div>
       </div>

@@ -303,7 +303,7 @@ export function OmahaSimView({ variant, onBack, onOpenGto }: { variant: DoubleVa
       const best = sc.heroBest?.[qi] ?? []
       const boardUsed = b.filter((c) => best.some((h) => h.r === c.r && h.s === c.s))
       return (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-xs text-stone-400 w-16 shrink-0">Доска {qi + 1}</span>
           <CardRow cards={b} size="md" highlight={showHighlight ? boardUsed : undefined} />
           <span className="text-xs text-stone-500">{boardStreetLabel(b.length)}</span>
@@ -356,7 +356,7 @@ export function OmahaSimView({ variant, onBack, onOpenGto }: { variant: DoubleVa
         )}
 
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-16 shrink-0">Ваши карты</span>
             <CardRow cards={sc.hero} size="md" highlight={heroHighlight} />
           </div>
@@ -393,9 +393,12 @@ export function OmahaSimView({ variant, onBack, onOpenGto }: { variant: DoubleVa
           {sc.actionLabels.call}
         </Button>
       )}
-      <Button onClick={() => onAnswer('raise')} className="bg-emerald-600 text-white hover:bg-emerald-500">
-        {sc.actionLabels.raise}
-      </Button>
+      {/* рейз доступен, только если ставка меньше стека (иначе — колл/фолд, как в движке) */}
+      {sc.bet < sc.stack && (
+        <Button onClick={() => onAnswer('raise')} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          {sc.actionLabels.raise}
+        </Button>
+      )}
     </div>
   )
 

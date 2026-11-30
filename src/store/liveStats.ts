@@ -51,6 +51,8 @@ export const useLiveStats = create<LiveStatsState>()(
     }),
     {
       name: 'poker-live-stats',
+      // ре-гидрация вручную после монтирования приложения (page.tsx)
+      skipHydration: true,
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<LiveStatsState>
         return {

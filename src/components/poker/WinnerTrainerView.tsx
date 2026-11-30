@@ -29,11 +29,11 @@ export function WinnerTrainerView({ onBack }: { onBack: () => void }) {
       <TrainerShell title="Кто победил? Holdem" subtitle="Определяйте выигрышную комбинацию по 5 лучшим картам" trainerId="winner" onBack={onBack}>
         <ScenarioCard>
           <p className="text-sm text-stone-300">
-            Классическая задача новичка: из 7 карт берутся лучшие 5, и сравниваются две руки.
+            Классическая задача новичка: из карт героя и доски берутся лучшие 5, и сравниваются две руки.
             Тренируйте чтение доски и иерархию комбинаций.
           </p>
           <ul className="text-xs text-stone-400 list-disc pl-4 flex flex-col gap-1">
-            <li>Из 7 карт (2 ваши + 5 доски) составляется лучшая 5-карточная комбинация</li>
+            <li>Из 5–7 карт (2 ваши + доска 3–5 карт) составляется лучшая 5-карточная комбинация</li>
             <li>Если лучшие комбинации равны — банк делится (сплит)</li>
           </ul>
           <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
@@ -51,16 +51,16 @@ export function WinnerTrainerView({ onBack }: { onBack: () => void }) {
     <TrainerShell title="Кто победил? Holdem" subtitle="Определяйте выигрышную комбинацию по 5 лучшим картам" trainerId="winner" onBack={onBack}>
       <ScenarioCard>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-20">Игрок 1 (вы)</span>
             <CardRow cards={question.hero} size="md" highlight={answered ? question.heroBest : undefined} />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-20">Доска</span>
             <CardRow cards={question.board} size="md" />
             <span className="text-xs text-stone-500">{streetLabel}</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-20">Игрок 2</span>
             <CardRow cards={question.villain} size="md" highlight={answered ? question.villainBest : undefined} />
           </div>

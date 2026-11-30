@@ -1,7 +1,7 @@
 'use client'
 
 // Общий каркас тренажёра: шапка, статистика, кнопки действий, разбор ответа
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { ArrowLeft, RotateCcw, CheckCircle2, XCircle, Flame, Target, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -21,6 +21,13 @@ export function TrainerShell({ title, subtitle, trainerId, onBack, children }: T
   const stats = useStats((s) => (trainerId ? s.stats[trainerId] : null))
   const lifetime = stats ? accuracy(stats.correct, stats.attempts) : null
   const session = stats ? accuracy(stats.sessionCorrect, stats.sessionAttempts) : null
+
+  // сессия = с момента входа в тренажёр: сбрасываем счётчики при открытии,
+  // иначе «Сессия» неотличима от пожизненной «Всего»
+  const tidRef = trainerId
+  useEffect(() => {
+    if (tidRef) useStats.getState().resetSession(tidRef)
+  }, [tidRef])
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4 pb-10 pt-4 flex flex-col gap-4">

@@ -196,7 +196,7 @@ export function OmahaTrainerView({ variant, onBack }: { variant: OmahaVariant; o
     const outcome = doubleQ.ties[qi] ? 'Сплит' : doubleQ.heroWins[qi] ? 'Победа Игрока 1' : 'Победа Игрока 2'
     return (
       <div key={qi} className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-xs text-stone-400 w-20 shrink-0">Доска {qi + 1}</span>
           <CardRow cards={b} size="md" highlight={doubleAnswer ? boardUsed : undefined} />
           <span className="text-xs text-stone-500">{boardStreetLabel(b.length)}</span>
@@ -220,7 +220,7 @@ export function OmahaTrainerView({ variant, onBack }: { variant: OmahaVariant; o
     <TrainerShell title={meta.title} subtitle={meta.subtitle} trainerId={trainerId} onBack={onBack}>
       <ScenarioCard>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-20 shrink-0">Игрок 1 (вы)</span>
             <CardRow
               cards={doubleQ.hero}
@@ -228,7 +228,7 @@ export function OmahaTrainerView({ variant, onBack }: { variant: OmahaVariant; o
               highlight={doubleAnswer ? [...doubleQ.heroBest[0], ...doubleQ.heroBest[1]] : undefined}
             />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-xs text-stone-400 w-20 shrink-0">Игрок 2</span>
             <CardRow
               cards={doubleQ.villain}
