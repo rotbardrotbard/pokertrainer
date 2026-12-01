@@ -4,15 +4,31 @@
 import { Card, RANK_LABELS } from './cards'
 import { handClass, topPercentClasses } from './ranges'
 
-export type GameKind = 'holdem' | 'omaha4' | 'omaha5'
+export type GameKind = 'holdem' | 'omaha4' | 'omaha5' | 'omaha3d2' | 'omaha4d2' | 'omaha5d2'
 
 export const GAME_NAMES_RU: Record<GameKind, string> = {
   holdem: 'Холдем',
   omaha4: 'Омаха 4 карты',
   omaha5: 'Омаха 5 карт',
+  omaha3d2: 'Омаха 3 карты (2 доски)',
+  omaha4d2: 'Омаха 4 карты (2 доски)',
+  omaha5d2: 'Омаха 5 карт (2 доски)',
 }
 
-export const HOLE_COUNT: Record<GameKind, number> = { holdem: 2, omaha4: 4, omaha5: 5 }
+export const HOLE_COUNT: Record<GameKind, number> = { holdem: 2, omaha4: 4, omaha5: 5, omaha3d2: 3, omaha4d2: 4, omaha5d2: 5 }
+
+/** Игра с двумя досками (каждая — половина банка): omaha3d2 / omaha4d2 / omaha5d2. */
+export function isDoubleBoard(game: GameKind): boolean {
+  return game === 'omaha3d2' || game === 'omaha4d2' || game === 'omaha5d2'
+}
+
+/** Все варианты Омахи (включая двухдосочные): для диапазонов «топ N%». */
+type OmahaRangeGame = Exclude<GameKind, 'holdem'>
+
+/** Число карт руки для Омахи любого варианта. */
+function omahaHoleCount(game: OmahaRangeGame): number {
+  return HOLE_COUNT[game]
+}
 
 // ---------- Пресеты диапазонов ----------
 
@@ -112,6 +128,12 @@ export function ploRangeScore(cards: Card[]): number {
     else if (rankCnt.has(14) && maxR - minR <= 10 && minR >= 6) raw += 4 // туза «закрывают» через колесо
   }
 
+  // тонкий тайбрейк по старшинству карт (< 0.1, целую часть не меняет):
+  // разбивает большие кластеры одинаковых баллов — калибровка «топ N%» становится точной
+  let rankSum = 0
+  for (const r of distinct) rankSum += r
+  raw += rankSum / 1000
+
   return Math.max(0, Math.min(100, raw))
 }
 
@@ -121,14 +143,16 @@ function runTop(sorted: number[]): number {
 }
 
 // распределение оценок случайных стартовых рук (кэшируется, детерминированная выборка)
-const omahaDistCache = new Map<'omaha4' | 'omaha5', Float64Array>()
+// omaha4 и omaha4d2 разделяют одну запись «omaha4» и т.п. — распределение зависит только от числа карт
+const omahaDistCache = new Map<string, Float64Array>()
 
 /** Отсортированное по возрастанию распределение оценок 40000 случайных стартовых рук. */
-export function omahaScoreDistribution(game: 'omaha4' | 'omaha5'): Float64Array {
-  const hit = omahaDistCache.get(game)
+export function omahaScoreDistribution(game: OmahaRangeGame): Float64Array {
+  const base = game.replace('d2', '')
+  const hit = omahaDistCache.get(base)
   if (hit) return hit
 
-  const hc = game === 'omaha4' ? 4 : 5
+  const hc = omahaHoleCount(game)
   const N = 40000
   const scores = new Float64Array(N)
   let seed = 987654321
@@ -149,16 +173,16 @@ export function omahaScoreDistribution(game: 'omaha4' | 'omaha5'): Float64Array 
     scores[i] = ploRangeScore(hand)
   }
   scores.sort()
-  omahaDistCache.set(game, scores)
+  omahaDistCache.set(base, scores)
   return scores
 }
 
 const omahaThresholdCache = new Map<string, number>()
 
-export function omahaRangeThreshold(game: 'omaha4' | 'omaha5', percent: number): number {
+export function omahaRangeThreshold(game: OmahaRangeGame, percent: number): number {
   if (percent >= 100) return -1
   const pct = Math.max(1, Math.min(99, percent))
-  const key = `${game}:${pct}`
+  const key = `${game.replace('d2', '')}:${pct}`
   const hit = omahaThresholdCache.get(key)
   if (hit !== undefined) return hit
 
@@ -189,7 +213,7 @@ export function omahaRangeThreshold(game: 'omaha4' | 'omaha5', percent: number):
  * Место руки среди всех стартовых рук Омахи: «топ X%» (1 — сильнейшая).
  * Считается как доля рук с оценкой не ниже этой по распределению omahaScoreDistribution.
  */
-export function omahaHandPercentile(game: 'omaha4' | 'omaha5', hand: Card[]): number {
+export function omahaHandPercentile(game: OmahaRangeGame, hand: Card[]): number {
   const dist = omahaScoreDistribution(game)
   const s = ploRangeScore(hand)
   let lo = 0

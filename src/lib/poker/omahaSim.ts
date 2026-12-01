@@ -77,6 +77,7 @@ function score5(
 }
 
 // Сочетания: пары карт руки и тройки карт доски (индексы)
+const HP3: number[][] = [[0, 1], [0, 2], [1, 2]]
 const HP4: number[][] = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]
 const HP5: number[][] = [
   [0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4],
@@ -90,7 +91,7 @@ const BT3: number[][] = [[0, 1, 2]]
 
 /** Лучшая Омаха-комбинация (score): ровно 2 карты руки + 3 с доски. Быстрая версия. */
 export function bestOmahaScoreFast(hole: Card[], board: Card[]): number {
-  const hp = hole.length === 5 ? HP5 : HP4
+  const hp = hole.length === 5 ? HP5 : hole.length === 3 ? HP3 : HP4
   const bt = board.length === 3 ? BT3 : board.length === 4 ? BT4 : BT5
   let best = -1
   for (let i = 0; i < hp.length; i++) {

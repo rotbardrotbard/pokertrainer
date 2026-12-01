@@ -1,7 +1,8 @@
 'use client'
 
-// Калькулятор эквити: Холдем и Омаха (4/5 карт), 1–8 оппонентов,
-// конкретный оппонент или диапазоны (индивидуально для каждого оппонента).
+// Калькулятор эквити: Холдем, Омаха (3/4/5 карт) и Омаха на двух досках (3/4/5 карт),
+// 1–8 оппонентов, конкретный оппонент или диапазоны (индивидуально для каждого оппонента).
+// Две доски: каждая — половина банка, карты каждого игрока играют на обеих досках.
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -12,13 +13,13 @@ import type { Card as PokerCard } from '@/lib/poker/cards'
 import { simulateEquity, recommendedIterations } from '@/lib/poker/equity'
 import { evaluate7, handCategoryName } from '@/lib/poker/evaluator'
 import { bestOmahaHand } from '@/lib/poker/omaha'
-import { GAME_NAMES_RU, HOLE_COUNT, RANGE_PRESETS, presetById, rangeFilter } from '@/lib/poker/handRanges'
+import { GAME_NAMES_RU, HOLE_COUNT, RANGE_PRESETS, presetById, rangeFilter, isDoubleBoard } from '@/lib/poker/handRanges'
 import type { GameKind } from '@/lib/poker/handRanges'
 import { cn } from '@/lib/utils'
 
-type SlotId = 'hero0' | 'hero1' | 'hero2' | 'hero3' | 'hero4' | 'vil0' | 'vil1' | 'vil2' | 'vil3' | 'vil4' | 'b0' | 'b1' | 'b2' | 'b3' | 'b4'
+type SlotId = 'hero0' | 'hero1' | 'hero2' | 'hero3' | 'hero4' | 'vil0' | 'vil1' | 'vil2' | 'vil3' | 'vil4' | 'b0' | 'b1' | 'b2' | 'b3' | 'b4' | 'c0' | 'c1' | 'c2' | 'c3' | 'c4'
 
-const GAMES: GameKind[] = ['holdem', 'omaha4', 'omaha5']
+const GAMES: GameKind[] = ['holdem', 'omaha4', 'omaha5', 'omaha3d2', 'omaha4d2', 'omaha5d2']
 
 function heroSlots(game: GameKind): SlotId[] {
   return Array.from({ length: HOLE_COUNT[game] }, (_, i) => `hero${i}` as SlotId)
@@ -27,11 +28,20 @@ function vilSlots(game: GameKind): SlotId[] {
   return Array.from({ length: HOLE_COUNT[game] }, (_, i) => `vil${i}` as SlotId)
 }
 const BOARD_SLOTS: SlotId[] = ['b0', 'b1', 'b2', 'b3', 'b4']
+const BOARD2_SLOTS: SlotId[] = ['c0', 'c1', 'c2', 'c3', 'c4']
 
 interface SimState {
   running: boolean
   progress: number
-  result: { win: number; tie: number; lose: number; heroCats: number[]; iterations: number } | null
+  result: {
+    win: number
+    tie: number
+    lose: number
+    heroCats: number[]
+    iterations: number
+    heroCatsPerIter?: number
+    boardResults?: [{ win: number; tie: number; lose: number }, { win: number; tie: number; lose: number }]
+  } | null
 }
 
 export function CalculatorView({ onBack }: { onBack: () => void }) {
@@ -47,6 +57,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
   const runIdRef = useRef(0)
 
   const hc = HOLE_COUNT[game]
+  const double = isDoubleBoard(game)
 
   useEffect(() => () => {
     runIdRef.current++
@@ -88,7 +99,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
     cancelSim()
     setCards((prev) => ({ ...prev, [activeSlot]: c }))
     // автоматически перейти к следующему пустому слоту (порядок как на экране)
-    const order: SlotId[] = [...heroSlots(game), ...(opponents === 1 ? vilSlots(game) : []), ...BOARD_SLOTS]
+    const order: SlotId[] = [...heroSlots(game), ...(opponents === 1 ? vilSlots(game) : []), ...BOARD_SLOTS, ...(isDoubleBoard(game) ? BOARD2_SLOTS : [])]
     const idx = order.indexOf(activeSlot)
     const next = order.slice(idx + 1).find((s) => !cards[s]) ?? null
     setActiveSlot(next)
@@ -105,11 +116,15 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
   }
 
   const hero = heroSlots(game).map((s) => cards[s]).filter(Boolean) as PokerCard[]
-  const board = BOARD_SLOTS.map((s) => cards[s]).filter(Boolean) as PokerCard[]
+  const board1 = BOARD_SLOTS.map((s) => cards[s]).filter(Boolean) as PokerCard[]
+  const board2 = BOARD2_SLOTS.map((s) => cards[s]).filter(Boolean) as PokerCard[]
+  const board = double ? [] : board1
   const vilCards = vilSlots(game).map((s) => cards[s])
   const villain = vilCards.every(Boolean) ? (vilCards as PokerCard[]) : null
   const heroFull = hero.length === hc
-  const canCompute = heroFull && (board.length === 0 || board.length >= 3) && (villain ? opponents === 1 : true)
+  const b1ok = board1.length === 0 || board1.length >= 3
+  const b2ok = !double || ((board2.length === 0 && board1.length === 0) || (board2.length >= 3 && board1.length >= 3))
+  const canCompute = heroFull && b1ok && b2ok && (villain ? opponents === 1 : true)
 
   function run() {
     if (!canCompute || sim.running) return
@@ -127,13 +142,19 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
       game,
       hero,
       board,
+      boards: double ? ([board1, board2] as [PokerCard[], PokerCard[]]) : undefined,
       opponents: useFixed ? 1 : opponents,
       iterations: 0,
       villainCards: useFixed ? villain : null,
       villainFilters: useFixed ? undefined : filters,
     }
-    // агрегируем вручную по чанкам
-    const acc = { win: 0, tie: 0, lose: 0, heroCats: new Array(9).fill(0), iters: 0 }
+    // агрегируем вручную по чанкам (для двух досок — ещё и исходы каждой доски)
+    const acc = {
+      win: 0, tie: 0, lose: 0,
+      b1w: 0, b1t: 0, b2w: 0, b2t: 0,
+      heroCats: new Array(9).fill(0),
+      iters: 0,
+    }
 
     function step() {
       if (cancelRef.current || runIdRef.current !== myId) return
@@ -144,6 +165,12 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
       acc.win += res.win * chunk
       acc.tie += res.tie * chunk
       acc.lose += res.lose * chunk
+      if (res.boardResults) {
+        acc.b1w += res.boardResults[0].win * chunk
+        acc.b1t += res.boardResults[0].tie * chunk
+        acc.b2w += res.boardResults[1].win * chunk
+        acc.b2t += res.boardResults[1].tie * chunk
+      }
       for (let i = 0; i < 9; i++) acc.heroCats[i] += res.heroCats[i]
       acc.iters += chunk
       if (acc.iters >= total) {
@@ -156,6 +183,13 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
             lose: acc.lose / acc.iters,
             heroCats: acc.heroCats,
             iterations: acc.iters,
+            heroCatsPerIter: double ? 2 : 1,
+            boardResults: double
+              ? [
+                  { win: acc.b1w / acc.iters, tie: acc.b1t / acc.iters, lose: 1 - acc.b1w / acc.iters - acc.b1t / acc.iters },
+                  { win: acc.b2w / acc.iters, tie: acc.b2t / acc.iters, lose: 1 - acc.b2w / acc.iters - acc.b2t / acc.iters },
+                ]
+              : undefined,
           },
         })
       } else {
@@ -166,12 +200,29 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
     step()
   }
 
-  // текущая комбинация героя (если доска есть)
-  const currentHand = useMemo(() => {
-    if (board.length < 3 || !heroFull) return null
-    if (game === 'holdem') return evaluate7([...hero, ...board])
-    return bestOmahaHand(hero, board)
-  }, [board, hero, heroFull, game])
+  // текущие комбинации героя (по каждой доске, если она открыта)
+  const currentHands = useMemo(() => {
+    if (!heroFull) return []
+    if (double) {
+      const out: Array<{ label: string; name: string; best: PokerCard[] }> = []
+      if (board1.length >= 3) {
+        const r = bestOmahaHand(hero, board1)
+        out.push({ label: 'Доска 1', name: handCategoryName(r.cat), best: r.best })
+      }
+      if (board2.length >= 3) {
+        const r = bestOmahaHand(hero, board2)
+        out.push({ label: 'Доска 2', name: handCategoryName(r.cat), best: r.best })
+      }
+      return out
+    }
+    if (board1.length < 3) return []
+    if (game === 'holdem') {
+      const r = evaluate7([...hero, ...board1])
+      return [{ label: 'Сейчас у героя', name: handCategoryName(r.cat), best: r.best }]
+    }
+    const r = bestOmahaHand(hero, board1)
+    return [{ label: 'Сейчас у героя', name: handCategoryName(r.cat), best: r.best }]
+  }, [board1, board2, hero, heroFull, game, double])
 
   const rangeSummary = useMemo(() => {
     const list = Array.from({ length: opponents }, (_, i) => presetById(ranges[i] ?? 'random'))
@@ -183,7 +234,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
   return (
     <TrainerShell
       title="Калькулятор эквити"
-      subtitle={`Холдем и Омаха · против конкретной руки, диапазонов или случайных карт (до 8 оппонентов)`}
+      subtitle={`Холдем и Омаха 3/4/5 карт — на одной доске или на двух · против руки, диапазонов или случайных карт (до 8 оппонентов)`}
       onBack={onBack}
     >
       <ScenarioCard>
@@ -209,9 +260,12 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
         <div className="flex flex-col gap-3">
           <SlotRow label={`Ваши карты (${hc})`} slotIds={heroSlots(game)} cards={cards} activeSlot={activeSlot} onSelect={setActiveSlot} onClear={clearSlot} />
           {opponents === 1 && (
-            <SlotRow label="Оппонент (опц.)" slotIds={vilSlots(game)} cards={cards} activeSlot={activeSlot} onSelect={setActiveSlot} onClear={clearSlot} />
+            <SlotRow label={double ? 'Оппонент (обе доски)' : 'Оппонент (опц.)'} slotIds={vilSlots(game)} cards={cards} activeSlot={activeSlot} onSelect={setActiveSlot} onClear={clearSlot} />
           )}
-          <SlotRow label="Доска" slotIds={BOARD_SLOTS} cards={cards} activeSlot={activeSlot} onSelect={setActiveSlot} onClear={clearSlot} />
+          <SlotRow label={double ? 'Доска 1 (полбанка)' : 'Доска'} slotIds={BOARD_SLOTS} cards={cards} activeSlot={activeSlot} onSelect={setActiveSlot} onClear={clearSlot} />
+          {double && (
+            <SlotRow label="Доска 2 (полбанка)" slotIds={BOARD2_SLOTS} cards={cards} activeSlot={activeSlot} onSelect={setActiveSlot} onClear={clearSlot} />
+          )}
         </div>
 
         {/* Количество оппонентов */}
@@ -328,13 +382,18 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
 
         {!canCompute && (
           <p className="text-xs text-stone-400">
-            Выберите все {hc} карты героя. Доска: пусто, или 3–5 карт. {villain && opponents > 1 ? 'Карты оппонента применяются только при 1 оппоненте.' : ''}
+            Выберите все {hc} карты героя.{' '}
+            {double
+              ? 'Обе доски: либо обе пусты (префлоп), либо на каждой от 3 до 5 карт.'
+              : 'Доска: пусто, или 3–5 карт.'}{' '}
+            {villain && opponents > 1 ? 'Карты оппонента применяются только при 1 оппоненте.' : ''}
           </p>
         )}
       </ScenarioCard>
 
       {sim.result && (() => {
         const result = sim.result
+        const catDenom = result.iterations * (result.heroCatsPerIter ?? 1)
         return (
         <Card className="border-stone-800 bg-neutral-900/60">
           <CardContent className="p-4 sm:p-6 flex flex-col gap-4">
@@ -343,17 +402,18 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
                 {(result.win * 100).toFixed(1)}%
               </span>
               <span className="text-sm text-stone-400">
-                шанс победы ({result.iterations.toLocaleString('ru-RU')} симуляций, {GAME_NAMES_RU[game]},
-                против {opponents} {opponents === 1 ? 'оппонента' : 'оппонентов'})
+                {double ? 'доля банка' : 'шанс победы'} ({result.iterations.toLocaleString('ru-RU')} симуляций, {GAME_NAMES_RU[game]},
+                против {opponents} {opponents === 1 ? 'оппонента' : 'оппонентов'}
+                {double ? '; каждая доска — половина банка' : ''})
               </span>
             </div>
-            {currentHand && (
-              <div className="flex flex-wrap items-center gap-3 text-sm text-stone-300">
-                <span className="text-xs text-stone-400">Сейчас у героя:</span>
-                <span className="font-normal text-stone-100">{handCategoryName(currentHand.cat)}</span>
-                <CardRow cards={currentHand.best} size="sm" />
+            {currentHands.map((ch) => (
+              <div key={ch.label} className="flex flex-wrap items-center gap-3 text-sm text-stone-300">
+                <span className="text-xs text-stone-400 w-28 shrink-0">{ch.label}:</span>
+                <span className="font-normal text-stone-100">{ch.name}</span>
+                <CardRow cards={ch.best} size="sm" />
               </div>
-            )}
+            ))}
             <div className="h-3 w-full rounded-full overflow-hidden bg-stone-800 flex">
               <div className="bg-emerald-500 h-full" style={{ width: `${result.win * 100}%` }} />
               <div className="bg-stone-500 h-full" style={{ width: `${result.tie * 100}%` }} />
@@ -364,11 +424,25 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
               <span>Ничья: {(result.tie * 100).toFixed(1)}%</span>
               <span>Поражение: {(result.lose * 100).toFixed(1)}%</span>
             </div>
+            {result.boardResults && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {result.boardResults.map((b, bi) => (
+                  <div key={bi} className="rounded-md border border-stone-800 bg-stone-900/50 p-2 text-xs text-stone-300 flex flex-col gap-1">
+                    <div className="text-stone-200">
+                      Доска {bi + 1}: {(100 * (b.win + b.tie / 2)).toFixed(1)}% полбанка
+                    </div>
+                    <div>
+                      Победа {(b.win * 100).toFixed(1)}% · Ничья {(b.tie * 100).toFixed(1)}% · Поражение {(b.lose * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             <div>
-              <h3 className="text-sm font-normal text-stone-200 mb-2">Финальные комбинации героя:</h3>
+              <h3 className="text-sm font-normal text-stone-200 mb-2">Финальные комбинации героя{double ? ' (обе доски)' : ''}:</h3>
               <div className="flex flex-col gap-1">
                 {result.heroCats
-                  .map((cnt, cat) => ({ cat, pct: (cnt / result.iterations) * 100 }))
+                  .map((cnt, cat) => ({ cat, pct: (cnt / catDenom) * 100 }))
                   .filter((x) => x.pct > 0.05)
                   .sort((a, b) => b.pct - a.pct)
                   .slice(0, 6)

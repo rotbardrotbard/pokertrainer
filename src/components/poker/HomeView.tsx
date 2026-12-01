@@ -62,7 +62,7 @@ export const CATEGORIES: Category[] = [
   {
     key: 'calculator',
     title: 'Калькулятор эквити',
-    blurb: 'Холдем и Омаха 4/5 карт: до 8 оппонентов и выбор диапазонов',
+    blurb: 'Холдем и Омаха 3/4/5 карт на одной доске или двух: до 8 оппонентов и диапазоны',
     icon: Calculator,
     direct: 'calculator',
   },
