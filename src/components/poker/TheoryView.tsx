@@ -1,9 +1,9 @@
 'use client'
 
-// Теория покера: 16 тем — от правил и комбинаций до имплайд-оддсов, блокеров и PLO
+// Теория покера: 17 тем — от правил и комбинаций до имплайд-оддсов, блокеров, PLO и словаря терминов
 import { useState } from 'react'
 import {
-  BookOpen, Sigma, Percent, ShieldCheck, BookMarked, ListOrdered, Compass, Map,
+  BookOpen, Sigma, Percent, ShieldCheck, BookMarked, BookA, ListOrdered, Compass, Map,
   TrendingUp, Layers, Grid3x3, Route, Repeat, Crosshair, Users, Spade,
 } from 'lucide-react'
 import { TrainerShell, ScenarioCard } from './TrainerShell'
@@ -17,11 +17,12 @@ import {
   RangesTheoryTopic, TexturesTopic, StreetsTopic, ImpliedTopic, BlockersTopic,
   MultiwayTopic, PloTopic,
 } from './TheoryTopicsExtra'
+import { GlossaryTopic } from './TheoryGlossary'
 
 type TopicId =
   | 'outs' | 'potOdds' | 'ev' | 'defense'
   | 'rules' | 'handRanks' | 'positions' | 'preflop' | 'aggro' | 'ranges'
-  | 'textures' | 'streets' | 'implied' | 'blockers' | 'multiway' | 'plo'
+  | 'textures' | 'streets' | 'implied' | 'blockers' | 'multiway' | 'plo' | 'glossary'
 
 const TOPICS: Array<{ id: TopicId; label: string; icon: typeof BookOpen }> = [
   // основы
@@ -43,6 +44,8 @@ const TOPICS: Array<{ id: TopicId; label: string; icon: typeof BookOpen }> = [
   { id: 'blockers', label: 'Блокеры и комбинаторика', icon: Crosshair },
   { id: 'multiway', label: 'Мультипоты', icon: Users },
   { id: 'plo', label: 'PLO4 и PLO5', icon: Spade },
+  // справочник
+  { id: 'glossary', label: 'Словарь терминов', icon: BookA },
 ]
 
 const c = parseCard
@@ -270,7 +273,7 @@ export function TheoryView({ onBack }: { onBack: () => void }) {
   return (
     <TrainerShell
       title="Теория покера"
-      subtitle="16 тем: правила и комбинации, позиции и префлоп, текстуры, оддсы, блокеры, мультипоты и PLO"
+      subtitle="17 тем: правила и комбинации, позиции и префлоп, текстуры, оддсы, блокеры, мультипоты, PLO и словарь терминов"
       onBack={onBack}
     >
       <div className="flex flex-wrap gap-2">
@@ -309,6 +312,7 @@ export function TheoryView({ onBack }: { onBack: () => void }) {
       {topic === 'blockers' && <BlockersTopic />}
       {topic === 'multiway' && <MultiwayTopic />}
       {topic === 'plo' && <PloTopic />}
+      {topic === 'glossary' && <GlossaryTopic />}
     </TrainerShell>
   )
 }

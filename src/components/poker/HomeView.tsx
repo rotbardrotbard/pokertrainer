@@ -69,7 +69,7 @@ export const CATEGORIES: Category[] = [
   {
     key: 'theory',
     title: 'Теория покера',
-    blurb: 'Справочник: аутсы, правило 2 и 4, пот-оддсы, EV, MDF и SPR — с примерами',
+    blurb: 'Справочник: правила, комбинации, оддсы, EV, блокеры, PLO и словарь терминов с поиском',
     icon: BookOpen,
     direct: 'theory',
   },
