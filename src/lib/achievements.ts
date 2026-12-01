@@ -28,10 +28,6 @@ function maxDayCorrect(s: StatsSnapshot): number {
   return Object.values(s.dayLog).reduce((a, e) => Math.max(a, dayEntryTotals(e).correct), 0)
 }
 
-function examsTaken(s: StatsSnapshot): number {
-  return Object.values(s.stats).reduce((a, t) => a + (t.exams ?? 0), 0)
-}
-
 function bestExam(s: StatsSnapshot): number {
   return Object.values(s.stats).reduce((a, t) => Math.max(a, t.examBest ?? 0), 0)
 }
@@ -50,7 +46,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'workhorse', title: 'Работяга', desc: '20 верных ответов за один день', earned: (s) => maxDayCorrect(s) >= 20 },
   { id: 'weekDiscipline', title: 'Неделя дисциплины', desc: 'Серия занятий 7 дней без пропуска', earned: (s) => s.bestStreak >= 7 },
   { id: 'marathon', title: 'Марафонец', desc: 'Серия занятий 30 дней без пропуска', earned: (s) => s.bestStreak >= 30 },
-  { id: 'firstExam', title: 'Аттестат', desc: 'Первый сданный экзамен', earned: (s) => examsTaken(s) >= 1 },
+  { id: 'firstExam', title: 'Аттестат', desc: 'Первый сданный экзамен (от 70%)', earned: (s) => bestExam(s) >= 70 },
   { id: 'examGreat', title: 'Отличник', desc: 'Экзамен на 90% и выше', earned: (s) => bestExam(s) >= 90 },
   { id: 'allModes', title: 'Все дисциплины', desc: 'Верный ответ в каждом режиме тренировок', earned: (s) => modesCovered(s) >= TRAINER_IDS.length },
   { id: 'calendarVeteran', title: 'Ветеран календаря', desc: '30 дней с занятиями за всё время', earned: (s) => activeDays(s) >= 30 },

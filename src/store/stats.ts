@@ -137,6 +137,16 @@ function dayDiff(from: string, to: string): number {
   return Math.round((b.getTime() - a.getTime()) / 86400000)
 }
 
+/** Серия для отображения с учётом «протухания»: если последний день занятий не сегодня и не вчера,
+ * серия уже прервана — показываем 0. Значение в store не меняем: при следующем ответе
+ * recordAnswer сам пересчитает серию. Без этого после пропуска 2+ дней интерфейс
+ * продолжает показывать старую серию как живую. */
+export function effectiveStreak(streak: number, lastPlayedDate: string | null): number {
+  if (!streak || !lastPlayedDate) return 0
+  const diff = dayDiff(lastPlayedDate, todayStr())
+  return diff >= 0 && diff <= 1 ? streak : 0
+}
+
 export const useStats = create<StatsState>()(
   persist(
     (set, get) => ({
@@ -235,6 +245,15 @@ export const useStats = create<StatsState>()(
         // результат экзамена попадает и в дневной журнал; за сданный экзамен — бонус XP
         const examXp = pct >= 90 ? EXAM_GREAT_XP : pct >= 70 ? EXAM_PASS_XP : 0
         const today = todayStr()
+        // экзамен — тоже занятие: двигаем серию дней так же, как recordAnswer,
+        // иначе серия «замерзает», если пользователь в день сдает только экзамены
+        let streak = s.streak
+        let bestStreak = s.bestStreak
+        if (s.lastPlayedDate !== today) {
+          const diff = s.lastPlayedDate ? dayDiff(s.lastPlayedDate, today) : 999
+          streak = diff === 1 ? s.streak + 1 : 1
+          bestStreak = Math.max(bestStreak, streak)
+        }
         const day = s.dayLog?.[today] ?? emptyDayEntry()
         set({
           stats: {
@@ -250,6 +269,9 @@ export const useStats = create<StatsState>()(
             [today]: { ...day, exams: [...day.exams, { trainer, pct }].slice(-20) },
           },
           xp: (s.xp ?? 0) + examXp,
+          streak,
+          bestStreak,
+          lastPlayedDate: today,
         })
       },
       resetSession: (trainer) => {

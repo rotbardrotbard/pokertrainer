@@ -5,7 +5,7 @@
 import { Flame, Zap, Sigma, Target, Percent, Swords, Layers, Grid3x3, Calculator, Trophy, ShieldCheck, Spade, Copy, SquareStack, Shuffle, Dices, Compass, BookOpen, RotateCcw, CalendarDays, Medal, Users, Heart, ArrowLeft, ChevronRight } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
-import { TrainerId, useStats, accuracy, levelFor } from '@/store/stats'
+import { TrainerId, useStats, accuracy, levelFor, effectiveStreak } from '@/store/stats'
 import { PlayingCard, CardRow } from './PlayingCard'
 import { parseCard } from '@/lib/poker/cards'
 import { cn } from '@/lib/utils'
@@ -137,9 +137,12 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
   const stats = useStats((s) => s.stats)
   const streak = useStats((s) => s.streak)
   const bestStreak = useStats((s) => s.bestStreak)
+  const lastPlayedDate = useStats((s) => s.lastPlayedDate)
   const xp = useStats((s) => s.xp ?? 0)
   const resetAll = useStats((s) => s.resetAll)
   const lvl = levelFor(xp)
+  // серия с учётом «протухания»: после пропуска 2+ дней показываем 0, а не устаревшее значение
+  const shownStreak = effectiveStreak(streak, lastPlayedDate)
 
   const totalAttempts = Object.values(stats).reduce((a, t) => a + t.attempts, 0)
   const totalCorrect = Object.values(stats).reduce((a, t) => a + t.correct, 0)
@@ -200,7 +203,7 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
         <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
           <span className="flex items-center gap-1.5 text-stone-200">
             <Flame className="w-4 h-4" />
-            Серия: {streak} дн.{bestStreak > streak ? ` (рекорд ${bestStreak})` : ''}
+            Серия: {shownStreak} дн.{bestStreak > shownStreak ? ` (рекорд ${bestStreak})` : ''}
           </span>
           <span className="flex items-center gap-1.5 text-stone-300">
             <Trophy className="w-4 h-4 text-emerald-500" />

@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Info, Trophy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { TrainerId, useStats, accuracy, DayTrainerStat, dayEntryTotals } from '@/store/stats'
+import { TrainerId, useStats, accuracy, DayTrainerStat, dayEntryTotals, effectiveStreak } from '@/store/stats'
 import { cn } from '@/lib/utils'
 
 // русские подписи режимов — те же названия, что и на главной
@@ -23,6 +23,7 @@ const TRAINER_LABELS: Record<TrainerId, string> = {
   omaha5: 'Кто победил? 5-card Омаха (2 доски)',
   omaha4sim: 'Симулятор 4-card Омаха (2 доски)',
   omaha5sim: 'Симулятор 5-card Омаха (2 доски)',
+  ranges: 'Диапазоны префлоп',
 }
 
 const MONTHS_RU = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
@@ -71,6 +72,9 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
   const dayLog = useStats((s) => s.dayLog ?? {})
   const streak = useStats((s) => s.streak)
   const bestStreak = useStats((s) => s.bestStreak)
+  const lastPlayedDate = useStats((s) => s.lastPlayedDate)
+  // серия с учётом «протухания»: после пропуска 2+ дней показываем 0, а не устаревшее значение
+  const shownStreak = effectiveStreak(streak, lastPlayedDate)
 
   const now = new Date()
   const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() })
@@ -143,7 +147,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
         </Button>
         <span className="flex items-center gap-1 text-xs text-orange-400">
           <Flame className="w-3.5 h-3.5" />
-          Серия: {streak} дн. · рекорд: {bestStreak} дн.
+          Серия: {shownStreak} дн. · рекорд: {bestStreak} дн.
         </span>
       </div>
 
