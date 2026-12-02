@@ -111,7 +111,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
           <Button variant="ghost" size="sm" onClick={onBack} className="text-stone-300 hover:text-white hover:bg-stone-800/60">
             <ArrowLeft className="w-4 h-4" /> Меню
           </Button>
-          <span className="flex items-center gap-1 text-xs text-emerald-400">
+          <span className="flex items-center gap-1 text-xs text-gold">
             <Users className="w-3.5 h-3.5" />
             {stats.hands} раздач · {accuracy(stats.correct, stats.decisions)} верных
           </span>
@@ -131,10 +131,10 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
             <button key={g} type="button" onClick={() => { setGame(g); if (bots > MAX_BOTS[g]) setBots(MAX_BOTS[g]) }} className="text-left">
               <Card className={cn(
                 'transition h-full',
-                game === g ? 'border-emerald-500/60 bg-emerald-950/30' : 'border-stone-800 bg-stone-900/50 hover:border-stone-600',
+                game === g ? 'border-gold/60 bg-gold/10' : 'border-stone-800 bg-stone-900/50 hover:border-stone-600',
               )}>
                 <CardContent className="p-4">
-                  <h2 className={cn('text-base font-normal', game === g ? 'text-emerald-300' : 'text-stone-100')}>{LIVE_GAME_NAMES_RU[g]}</h2>
+                  <h2 className={cn('text-base font-normal', game === g ? 'text-gold/80' : 'text-stone-100')}>{LIVE_GAME_NAMES_RU[g]}</h2>
                   <p className="text-xs text-stone-400 mt-1">{LIVE_GAME_HINTS[g]}</p>
                 </CardContent>
               </Card>
@@ -154,7 +154,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
                   onClick={() => setBots(n)}
                   className={cn(
                     'w-10 h-9 rounded-lg border text-sm transition',
-                    bots === n ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300' : 'border-stone-700 bg-stone-800/60 text-stone-300 hover:border-stone-500',
+                    bots === n ? 'border-gold/60 bg-gold/15 text-gold/80' : 'border-stone-700 bg-stone-800/60 text-stone-300 hover:border-stone-500',
                   )}
                 >
                   {n}
@@ -177,7 +177,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
                   onClick={() => setModeSel(m)}
                   className={cn(
                     'rounded-lg border px-2 py-2.5 text-xs transition',
-                    modeSel === m ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300' : 'border-stone-700 bg-stone-800/60 text-stone-300 hover:border-stone-500',
+                    modeSel === m ? 'border-gold/60 bg-gold/15 text-gold/80' : 'border-stone-700 bg-stone-800/60 text-stone-300 hover:border-stone-500',
                   )}
                 >
                   {MODE_LABELS[m]}
@@ -190,7 +190,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
           </CardContent>
         </Card>
 
-        <Button onClick={startHand} className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white text-base">
+        <Button onClick={startHand} className="w-full h-12 bg-gold hover:bg-gold text-white text-base">
           <Play className="w-4 h-4 mr-2" />
           Сесть за стол
         </Button>
@@ -200,7 +200,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
           <CardContent className="p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-normal text-stone-200 flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-emerald-500" />
+                <Trophy className="w-4 h-4 text-gold" />
                 Статистика живой игры
               </h2>
               {stats.hands > 0 && (
@@ -238,7 +238,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
                 <p className="text-[11px] text-stone-500">решений</p>
               </div>
               <div className="rounded-lg bg-stone-800/60 py-2">
-                <p className="text-lg text-emerald-400">{accuracy(stats.correct, stats.decisions)}</p>
+                <p className="text-lg text-gold">{accuracy(stats.correct, stats.decisions)}</p>
                 <p className="text-[11px] text-stone-500">верных</p>
               </div>
             </div>
@@ -277,7 +277,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
 
       {/* Стол */}
       <div className="relative w-full h-[520px] sm:h-[500px]">
-        <div className="absolute inset-x-[4%] inset-y-[12%] rounded-[50%] border-2 border-emerald-900/70 bg-gradient-to-b from-neutral-800/80 to-neutral-900/90 shadow-inner" />
+        <div className="absolute inset-x-[4%] inset-y-[12%] rounded-[50%] border-2 border-gold/25 bg-gradient-to-b from-neutral-800/80 to-neutral-900/90 shadow-inner" />
         {/* центр: банк и доски */}
         <div className="absolute left-1/2 top-[36%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 z-10">
           <div className="px-3 py-1 rounded-full bg-stone-900/90 border border-stone-700 text-xs text-stone-200">
@@ -316,13 +316,13 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
       {snap.lastVerdict && !snap.finished && (
         <div className={cn(
           'rounded-lg border px-3 py-2 flex items-start gap-2',
-          snap.lastVerdict.correct ? 'border-emerald-600/50 bg-emerald-950/30' : 'border-red-700/50 bg-red-950/20',
+          snap.lastVerdict.correct ? 'border-gold/50 bg-gold/10' : 'border-red-700/50 bg-red-950/20',
         )}>
           {snap.lastVerdict.correct
-            ? <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            ? <Check className="w-4 h-4 text-gold shrink-0 mt-0.5" />
             : <X className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />}
           <p className="text-xs text-stone-300 leading-snug">
-            <span className={snap.lastVerdict.correct ? 'text-emerald-400' : 'text-red-400'}>
+            <span className={snap.lastVerdict.correct ? 'text-gold' : 'text-red-400'}>
               {snap.lastVerdict.correct ? 'Верно. ' : 'Ошибка. '}
             </span>
             {snap.lastVerdict.reason}
@@ -332,7 +332,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
 
       {/* Действия героя */}
       {snap.awaitingHero && snap.options && (
-        <Card className="border-emerald-600/40 bg-emerald-950/20">
+        <Card className="border-gold/40 bg-gold/10">
           <CardContent className="p-4 flex flex-col gap-3">
             <p className="text-sm text-stone-200">{snap.options.prompt}</p>
             <div className={`grid gap-2 ${snap.options.canRaise ? 'grid-cols-3' : 'grid-cols-2'}`}>
@@ -348,7 +348,7 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
                 variant="outline"
                 disabled={!snap.options.canCheck && !snap.options.canCall}
                 onClick={() => { hand.heroAction(snap.options!.canCheck ? 'check' : 'call'); setTick((t) => t + 1) }}
-                className="border-emerald-600/60 text-emerald-300 hover:bg-emerald-950/50 hover:text-emerald-200"
+                className="border-gold/60 text-gold/80 hover:bg-gold/10 hover:text-gold/70"
               >
                 {snap.options.canCheck ? 'Чек' : `Колл ${snap.options.callAmount} bb`}
               </Button>
@@ -388,12 +388,12 @@ function Seat({ seat, slot, isButton }: { seat: SeatView; slot: SeatSlot; isButt
       <div className={cn(
         'px-1.5 py-1 rounded-lg border text-center',
         hero
-          ? 'border-emerald-500/60 bg-emerald-950/60'
+          ? 'border-gold/60 bg-gold/15'
           : seat.folded
             ? 'border-stone-800 bg-stone-900/70 opacity-45'
             : 'border-stone-700 bg-neutral-800/90',
       )}>
-        <p className={cn('text-[11px] leading-tight whitespace-nowrap', hero ? 'text-emerald-300' : 'text-stone-300')}>
+        <p className={cn('text-[11px] leading-tight whitespace-nowrap', hero ? 'text-gold/80' : 'text-stone-300')}>
           {seat.name}{isButton && <span className="ml-1 inline-flex w-4 h-4 rounded-full bg-stone-200 text-stone-900 text-[9px] items-center justify-center font-bold align-middle">D</span>}
         </p>
         <p className="text-[9px] text-stone-500 leading-tight">{seat.stack} bb</p>
@@ -401,12 +401,12 @@ function Seat({ seat, slot, isButton }: { seat: SeatView; slot: SeatSlot; isButt
         {seat.lastText && !seat.folded && (
           <p className={cn(
             'mt-1 text-[9px] px-1 rounded bg-stone-800 border border-stone-700 whitespace-nowrap',
-            seat.lastText.startsWith('Бет') || seat.lastText.startsWith('Рейз') ? 'text-emerald-400' : 'text-stone-300',
+            seat.lastText.startsWith('Бет') || seat.lastText.startsWith('Рейз') ? 'text-gold' : 'text-stone-300',
           )}>{seat.lastText}</p>
         )}
         {seat.folded && <p className="mt-1 text-[9px] text-stone-500">Фолд</p>}
         {seat.handLabel && (
-          <p className="mt-1 text-[9px] text-emerald-300/90 leading-tight max-w-[120px]">{seat.handLabel}</p>
+          <p className="mt-1 text-[9px] text-gold/80 leading-tight max-w-[120px]">{seat.handLabel}</p>
         )}
       </div>
     </div>
@@ -442,9 +442,9 @@ function SeatCards({ seat }: { seat: SeatView }) {
 function HandSummary({ snap, onAgain, onSetup }: { snap: LiveSnapshot; onAgain: () => void; onSetup: () => void }) {
   const won = (snap.result?.heroWon ?? 0) > 0
   return (
-    <Card className={cn('border', won ? 'border-emerald-600/50 bg-emerald-950/25' : 'border-stone-800 bg-stone-900/50')}>
+    <Card className={cn('border', won ? 'border-gold/50 bg-gold/10' : 'border-stone-800 bg-stone-900/50')}>
       <CardContent className="p-4 flex flex-col gap-3">
-        <h2 className={cn('text-base font-normal flex items-center gap-2', won ? 'text-emerald-300' : 'text-stone-200')}>
+        <h2 className={cn('text-base font-normal flex items-center gap-2', won ? 'text-gold/80' : 'text-stone-200')}>
           <Trophy className="w-4 h-4" />
           Раздача завершена
         </h2>
@@ -457,14 +457,14 @@ function HandSummary({ snap, onAgain, onSetup }: { snap: LiveSnapshot; onAgain: 
             {snap.decisions.map((d: DecisionRec, i: number) => (
               <div key={i} className={cn(
                 'rounded-lg border px-3 py-2 flex flex-col gap-1',
-                d.correct ? 'border-emerald-700/40 bg-emerald-950/20' : 'border-red-800/40 bg-red-950/15',
+                d.correct ? 'border-gold/25 bg-gold/10' : 'border-red-800/40 bg-red-950/15',
               )}>
                 <div className="flex items-center gap-2">
-                  {d.correct ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <X className="w-3.5 h-3.5 text-red-400 shrink-0" />}
+                  {d.correct ? <Check className="w-3.5 h-3.5 text-gold shrink-0" /> : <X className="w-3.5 h-3.5 text-red-400 shrink-0" />}
                   <p className="text-xs text-stone-300 flex-1">{d.prompt}</p>
                 </div>
                 <p className="text-xs text-stone-400 pl-5">
-                  Вы: <span className={d.correct ? 'text-emerald-300' : 'text-red-300'}>{d.chosen}</span>
+                  Вы: <span className={d.correct ? 'text-gold/80' : 'text-red-300'}>{d.chosen}</span>
                   {!d.correct && <> · верно: <span className="text-stone-200">{d.best}</span></>}
                 </p>
                 <p className="text-[11px] text-stone-500 pl-5 leading-snug">{d.reason}</p>
@@ -479,7 +479,7 @@ function HandSummary({ snap, onAgain, onSetup }: { snap: LiveSnapshot; onAgain: 
           <p className="text-xs text-stone-500">В этой раздаче решений от вас не потребовалось.</p>
         )}
         <div className="grid grid-cols-2 gap-2">
-          <Button onClick={onAgain} className="bg-emerald-600 hover:bg-emerald-500 text-white">
+          <Button onClick={onAgain} className="bg-gold hover:bg-gold text-white">
             <Play className="w-4 h-4 mr-1.5" />
             Ещё раздача
           </Button>

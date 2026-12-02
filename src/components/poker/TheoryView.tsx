@@ -183,7 +183,7 @@ function EvTopic() {
         <p className="text-sm text-stone-300 leading-relaxed">
           <b className="text-stone-100">EV (expected value)</b> — средний выигрыш решения на дистанции.
           Для колла: <b className="text-stone-100">EV = эквити × (банк + ставка) − (1 − эквити) × колл</b>.
-          Пример: банк 90, ставка 30, эквити 30%: EV = 0.30 × 120 − 0.70 × 30 = 36 − 21 = <b className="text-emerald-400">+15 bb</b>.
+          Пример: банк 90, ставка 30, эквити 30%: EV = 0.30 × 120 − 0.70 × 30 = 36 − 21 = <b className="text-gold">+15 bb</b>.
           Если EV отрицательный — фолд лучше (он стоит ноль).
         </p>
         <p className="text-xs text-stone-400">
@@ -286,7 +286,7 @@ export function TheoryView({ onBack }: { onBack: () => void }) {
               onClick={() => setTopic(t.id)}
               className={cn(
                 'px-3 h-9 rounded-md text-sm font-normal transition flex items-center gap-1.5',
-                topic === t.id ? 'bg-emerald-600 text-white' : 'bg-neutral-800 text-stone-300 hover:bg-neutral-700',
+                topic === t.id ? 'bg-gold text-white' : 'bg-neutral-800 text-stone-300 hover:bg-neutral-700',
               )}
               aria-pressed={topic === t.id}
             >

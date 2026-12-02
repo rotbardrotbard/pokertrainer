@@ -1,13 +1,12 @@
 'use client'
 
-// Главная: категории режимов (клик по разделу открывает его наполнение),
-// статистика, серия дней, уровень.
-import { Flame, Zap, Sigma, Target, Percent, Swords, Layers, Grid3x3, Calculator, Trophy, ShieldCheck, Spade, Copy, SquareStack, Shuffle, Dices, Compass, BookOpen, RotateCcw, CalendarDays, Medal, Users, Heart, ArrowLeft, ChevronRight } from 'lucide-react'
+// Главная по прототипу «чёрное золото»: эмблема-клуб + Suited / POKER TRAINING,
+// две стат-карты (серия, точность), XP-бар уровня, сетка категорий 2×3,
+// широкая золотая строка доната и футер с игрой ответственно.
+import { Flame, Zap, Sigma, Target, Percent, Swords, Layers, Grid3x3, Calculator, Trophy, Club, Copy, SquareStack, Shuffle, Dices, Compass, BookOpen, RotateCcw, CalendarDays, Medal, Users, Heart, ArrowLeft, ChevronRight } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 import { TrainerId, useStats, accuracy, levelFor, effectiveStreak } from '@/store/stats'
-import { PlayingCard, CardRow } from './PlayingCard'
-import { parseCard } from '@/lib/poker/cards'
 import { cn } from '@/lib/utils'
 
 export type ViewId = TrainerId | 'ranges' | 'calculator' | 'gto' | 'theory' | 'calendar' | 'achievements' | 'live' | 'donate' | 'home'
@@ -53,7 +52,7 @@ export const CATEGORIES: Category[] = [
       { id: 'outs', title: 'Аутсы и эквити', desc: '13 сценариев: от флеш-дро до отравленных аутсов', icon: Target, trainer: 'outs' },
       { id: 'ev', title: 'EV-тренажёр', desc: 'Найдите верный EV колла из пяти вариантов', icon: Percent, trainer: 'ev' },
       { id: 'winner', title: 'Кто победил? Holdem', desc: 'Определяйте выигрышную руку в Холдеме', icon: Swords, trainer: 'winner' },
-      { id: 'omaha', title: 'Кто победил? Омаха', desc: '4 карты руки: ровно 2 + 3 с доски — кто победил?', icon: Spade, trainer: 'omaha' },
+      { id: 'omaha', title: 'Кто победил? Омаха', desc: '4 карты руки: ровно 2 + 3 с доски — кто победил?', icon: Club, trainer: 'omaha' },
       { id: 'omaha4', title: 'Кто победил? 4-card Омаха (2 доски)', desc: 'Двойной борд: какие доски вы выигрываете?', icon: Copy, trainer: 'omaha4' },
       { id: 'omaha5', title: 'Кто победил? 5-card Омаха (2 доски)', desc: 'Пять карт руки на двух досках — чтение двух банков', icon: SquareStack, trainer: 'omaha5' },
       { id: 'combo', title: 'Какая комбинация?', desc: 'Узнавайте силу собранной руки', icon: Layers, trainer: 'combo' },
@@ -62,14 +61,14 @@ export const CATEGORIES: Category[] = [
   {
     key: 'calculator',
     title: 'Калькулятор эквити',
-    blurb: 'Холдем и Омаха 3/4/5 карт на одной доске или двух: до 8 оппонентов и диапазоны',
+    blurb: 'Холдем и Омаха 3/4/5 карт: до 8 оппонентов, одна доска или две',
     icon: Calculator,
     direct: 'calculator',
   },
   {
     key: 'theory',
     title: 'Теория покера',
-    blurb: 'Справочник: правила, комбинации, оддсы, EV, блокеры, PLO и словарь терминов с поиском',
+    blurb: 'Правила, комбинации, оддсы, EV, блокеры, PLO и словарь терминов',
     icon: BookOpen,
     direct: 'theory',
   },
@@ -95,12 +94,35 @@ export const CATEGORIES: Category[] = [
   },
   {
     key: 'donate',
-    title: 'Помочь проекту',
-    blurb: 'Поддержать разработку донатом на Boosty — проект остаётся бесплатным',
+    title: 'Поддержать Suited',
+    blurb: 'Донат на Boosty — проект остаётся бесплатным',
     icon: Heart,
     direct: 'donate',
   },
 ]
+
+/** русские множественные формы: plural(5, 'день', 'дня', 'дней') → «дней» */
+function plural(n: number, one: string, few: string, many: string): string {
+  const m10 = n % 10
+  const m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return one
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
+  return many
+}
+
+/** Золотой чип-иконка (эмблема категории/статуса) */
+function IconChip({ icon: Icon, size = 'md' }: { icon: typeof Zap; size?: 'md' | 'lg' }) {
+  return (
+    <div
+      className={cn(
+        'rounded-xl bg-gold/12 border border-gold/30 flex items-center justify-center shrink-0',
+        size === 'md' ? 'w-10 h-10' : 'w-11 h-11',
+      )}
+    >
+      <Icon className={size === 'md' ? 'w-5 h-5' : 'w-5.5 h-5.5'} />
+    </div>
+  )
+}
 
 /** Карточка одного режима (используется на внутренних страницах категорий). */
 function ModeCardButton({ m, onSelect }: { m: ModeCard; onSelect: (v: ViewId) => void }) {
@@ -109,16 +131,14 @@ function ModeCardButton({ m, onSelect }: { m: ModeCard; onSelect: (v: ViewId) =>
   const acc = m.trainer ? accuracy(stats[m.trainer].correct, stats[m.trainer].attempts) : null
   return (
     <button type="button" onClick={() => onSelect(m.id)} className="text-left">
-      <Card className="border-stone-800 bg-gradient-to-br from-neutral-800/70 to-neutral-900/85 hover:from-neutral-700/75 hover:to-neutral-800/95 transition-all hover:border-emerald-500/40 h-full">
+      <Card className="border-border bg-card/80 hover:border-gold/40 hover:bg-card-soft/70 transition-all h-full">
         <CardContent className="p-4 flex items-start gap-3">
-          <div className="mt-0.5 w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <Icon className="w-5 h-5 text-emerald-400" />
-          </div>
+          <div className="mt-0.5"><IconChip icon={Icon} /></div>
           <div className="min-w-0">
             <h3 className="font-normal text-stone-100 text-base sm:text-lg">{m.title}</h3>
             <p className="text-xs text-stone-400 mt-0.5">{m.desc}</p>
             {acc !== null && (
-              <p className={cn('text-xs mt-1.5 font-normal', acc >= 70 ? 'text-emerald-400' : 'text-stone-400')}>
+              <p className={cn('text-xs mt-1.5 font-normal', acc >= 70 ? 'text-gold' : 'text-stone-400')}>
                 Точность: {acc}%
               </p>
             )}
@@ -148,9 +168,6 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
   const totalCorrect = Object.values(stats).reduce((a, t) => a + t.correct, 0)
   const overall = accuracy(totalCorrect, totalAttempts)
 
-  const demoHero = [parseCard('Ah')!, parseCard('Kh')!]
-  const demoBoard = [parseCard('Qh')!, parseCard('Jh')!, parseCard('Ts')!]
-
   const cat = openCat ? CATEGORIES.find((c) => c.key === openCat) ?? null : null
 
   // ===== Внутренняя страница категории =====
@@ -165,9 +182,7 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
         </div>
 
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 w-11 h-11 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <CatIcon className="w-5 h-5 text-emerald-400" />
-          </div>
+          <IconChip icon={CatIcon} size="lg" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-light text-stone-50">{cat.title}</h1>
             <p className="text-sm text-stone-400">{cat.blurb}</p>
@@ -183,96 +198,96 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
     )
   }
 
-  // ===== Главная: категории =====
+  // ===== Главная (прототип «чёрное золото») =====
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 pb-10 pt-6 flex flex-col gap-6">
-      {/* Шапка */}
-      <section className="text-center flex flex-col items-center gap-3">
-        <div className="flex items-center justify-center gap-2">
-          <CardRow cards={demoHero} size="md" />
-          <span className="text-stone-500 text-lg font-normal">vs</span>
-          <CardRow cards={demoBoard} size="sm" className="opacity-80" />
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-light text-stone-50 tracking-tight flex items-center justify-center gap-3">
-          <Spade className="w-8 h-8 sm:w-10 sm:h-10 text-gold" fill="currentColor" strokeWidth={1} aria-hidden="true" />
-          Suited
-        </h1>
-        <p className="text-sm text-stone-400 max-w-md">
-          Бесплатная тренировка покерных навыков: Texas Hold&apos;em и Омаха — решения, математика,
-          аутсы, эквити и диапазоны — без регистрации и подписок.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-          <span className="flex items-center gap-1.5 text-stone-200">
-            <Flame className="w-4 h-4 text-gold" />
-            Серия: {shownStreak} дн.{bestStreak > shownStreak ? ` (рекорд ${bestStreak})` : ''}
-          </span>
-          <span className="flex items-center gap-1.5 text-stone-300">
-            <Trophy className="w-4 h-4 text-emerald-500" />
-            Точность: {overall === null ? '—' : `${overall}%`}
-            {totalAttempts > 0 && <span className="text-stone-500"> ({totalAttempts} ответов)</span>}
-          </span>
-          {totalAttempts > 0 && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <button
-                  type="button"
-                  className="flex items-center gap-1.5 text-stone-500 hover:text-red-400 transition"
-                  aria-label="Сбросить статистику"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  Сброс
-                </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Сбросить всю статистику?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Будут удалены ответы по всем режимам, статистика по типам задач, дневная статистика, серия дней, XP и бейджи. Действие необратимо.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Отмена</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={resetAll}
-                    className="bg-red-600 text-white hover:bg-red-500"
-                  >
-                    Сбросить
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
-        </div>
-
-        {/* Уровень: XP за верные ответы, серии дней и дневные цели */}
-        <button
-          type="button"
-          onClick={() => onSelect('achievements')}
-          className="w-full max-w-md"
-          aria-label="Открыть достижения"
-        >
-          <div className="flex items-center gap-2.5 rounded-lg border border-stone-800 bg-stone-900/50 px-3 py-2.5 hover:border-gold/50 transition text-left">
-            <Medal className="w-4 h-4 text-gold shrink-0" />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-stone-200">Уровень: {lvl.name} · <span className="text-gold">{xp} XP</span></span>
-                {lvl.next
-                  ? <span className="text-stone-500">до «{lvl.next.name}» {lvl.next.xp - xp} XP</span>
-                  : <span className="text-gold">максимальный уровень</span>}
-              </div>
-              <div className="h-1.5 rounded-full bg-stone-800 overflow-hidden mt-1.5">
-                <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
-              </div>
-            </div>
+    <div className="w-full max-w-3xl mx-auto px-4 pb-10 pt-8 flex flex-col gap-4">
+      {/* Шапка: эмблема + название + подпись */}
+      <section className="flex flex-col items-center gap-5">
+        <div className="flex items-center gap-5">
+          {/* эмблема приложения: тёмный скруглённый квадрат с золотой каймой и клубом */}
+          <div
+            className="w-[76px] h-[76px] rounded-[22px] border-2 border-gold/70 bg-gradient-to-b from-[#262a30] to-[#0e0f12] flex items-center justify-center shrink-0 shadow-[0_0_30px_rgba(212,175,55,0.22)]"
+            aria-hidden="true"
+          >
+            <Club className="w-10 h-10 text-gold" fill="currentColor" strokeWidth={0.8} />
           </div>
+          <div className="flex flex-col">
+            <h1 className="text-5xl sm:text-6xl text-stone-50 leading-none">Suited</h1>
+            <span className="text-gold text-[11px] sm:text-xs tracking-[0.42em] mt-2 pl-0.5 whitespace-nowrap">
+              POKER TRAINING
+            </span>
+          </div>
+        </div>
+        <div className="text-center">
+          <p className="text-lg sm:text-xl text-stone-100">Играй лучше. Думай глубже.</p>
+          <p className="text-sm text-stone-400 mt-1">
+            Тренировка покерных навыков: Texas Hold&apos;em и Омаха.
+          </p>
+        </div>
+      </section>
+
+      {/* Статистика: серия и точность */}
+      <section className="grid grid-cols-2 gap-3" aria-label="Статистика">
+        <Card className="border-border bg-card/80">
+          <CardContent className="p-4 flex items-start gap-3">
+            <IconChip icon={Flame} />
+            <div className="min-w-0">
+              <p className="text-xs text-stone-400">Серия занятий</p>
+              <p className="text-2xl text-stone-50 mt-0.5 whitespace-nowrap">
+                {shownStreak} {plural(shownStreak, 'день', 'дня', 'дней')}
+              </p>
+              <p className="text-[11px] text-stone-500 mt-0.5 whitespace-nowrap">
+                Рекорд: {bestStreak} {plural(bestStreak, 'день', 'дня', 'дней')}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-border bg-card/80">
+          <CardContent className="p-4 flex items-start gap-3">
+            <IconChip icon={Target} />
+            <div className="min-w-0">
+              <p className="text-xs text-stone-400">Точность ответов</p>
+              <p className="text-2xl text-stone-50 mt-0.5">{overall === null ? '—' : `${overall}%`}</p>
+              <p className="text-[11px] text-stone-500 mt-0.5 whitespace-nowrap">
+                {totalAttempts} {plural(totalAttempts, 'ответ', 'ответа', 'ответов')}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Уровень: XP-бар, клик открывает достижения */}
+      <section aria-label="Уровень">
+        <button type="button" onClick={() => onSelect('achievements')} className="w-full text-left">
+          <Card className="border-gold/30 bg-card/80 hover:border-gold/60 transition">
+            <CardContent className="p-4 flex items-center gap-3">
+              <IconChip icon={Trophy} />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-baseline justify-between gap-2 text-xs">
+                  <span className="text-stone-200 whitespace-nowrap">
+                    Уровень {lvl.index + 1} · <span className="text-gold">{xp.toLocaleString('ru-RU')} XP</span>
+                  </span>
+                  {lvl.next ? (
+                    <span className="text-stone-500 whitespace-nowrap">
+                      {(lvl.next.xp - xp).toLocaleString('ru-RU')} XP до «{lvl.next.name}»
+                    </span>
+                  ) : (
+                    <span className="text-gold">максимальный уровень</span>
+                  )}
+                </div>
+                <div className="h-1.5 rounded-full bg-stone-800 overflow-hidden mt-2">
+                  <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </button>
       </section>
 
-      {/* Категории: клик по разделу открывает его наполнение */}
-      <section aria-label="Разделы" className="grid grid-cols-2 gap-3">
-        {CATEGORIES.map((c) => {
+      {/* Категории: клик по разделу открывает его наполнение (донат — отдельной строкой ниже) */}
+      <section aria-label="Разделы" className="grid grid-cols-2 gap-3 pt-1">
+        {CATEGORIES.filter((c) => c.key !== 'donate').map((c) => {
           const Icon = c.icon
-          const isDonate = c.key === 'donate'
           return (
             <button
               key={c.key}
@@ -285,31 +300,21 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
                   onOpenCat(c.key)
                 }
               }}
-              className={cn('text-left', isDonate && 'col-span-2')}
+              className="text-left"
             >
-              <Card className={cn(
-                'h-full transition-all',
-                isDonate
-                  ? 'border-gold/40 bg-gradient-to-br from-gold/10 to-neutral-900/85 hover:from-gold/20 hover:border-gold/60'
-                  : 'border-stone-800 bg-gradient-to-br from-neutral-800/70 to-neutral-900/85 hover:from-neutral-700/75 hover:to-neutral-800/95 hover:border-emerald-500/40',
-              )}>
-                <CardContent className={cn('p-4 flex gap-3 items-start', isDonate && 'items-center')}>
-                  <div className={cn(
-                    'mt-0.5 w-10 h-10 rounded-lg border flex items-center justify-center shrink-0',
-                    isDonate ? 'bg-gold/15 border-gold/40' : 'bg-emerald-500/15 border-emerald-500/30',
-                  )}>
-                    <Icon className={cn('w-5 h-5', isDonate ? 'text-gold' : 'text-emerald-400')} />
+              <Card className="h-full border-border bg-card/80 hover:border-gold/40 hover:bg-card-soft/70 transition-all">
+                <CardContent className="p-4 flex flex-col gap-2.5 h-full">
+                  <IconChip icon={Icon} size="lg" />
+                  <div className="flex items-center justify-between gap-1.5">
+                    <h2 className="font-normal text-stone-50 text-base leading-tight">{c.title}</h2>
+                    <ChevronRight className="w-4 h-4 text-stone-500 shrink-0" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <h2 className="font-normal text-stone-100 text-base">{c.title}</h2>
-                      {c.items && <ChevronRight className="w-3.5 h-3.5 text-stone-500 shrink-0" />}
-                    </div>
-                    <p className="text-xs text-stone-400 mt-0.5">{c.blurb}</p>
-                    {c.items && (
-                      <p className="text-[11px] text-stone-500 mt-1.5">{c.items.length} режим{c.items.length === 1 ? '' : c.items.length < 5 ? 'а' : 'ов'}</p>
-                    )}
-                  </div>
+                  <p className="text-xs text-stone-400 leading-relaxed flex-1">{c.blurb}</p>
+                  {c.items && (
+                    <p className="text-[11px] text-stone-500">
+                      {c.items.length} режим{c.items.length === 1 ? '' : c.items.length < 5 ? 'а' : 'ов'}
+                    </p>
+                  )}
                 </CardContent>
               </Card>
             </button>
@@ -317,23 +322,63 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
         })}
       </section>
 
-      {/* Информация */}
-      <Card className="border-stone-800 bg-stone-900/50">
-        <CardContent className="p-4 flex flex-col gap-2">
-          <h2 className="text-base font-normal text-stone-200 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            Полностью бесплатно
-          </h2>
-          <p className="text-xs text-stone-400 leading-relaxed">
-            Все режимы открыты без ограничений, прогресс сохраняется в вашем браузере.
-            Это образовательное приложение: здесь нет ставок, реальных денег и мультиплеера —
-            только тренировка навыков Texas Hold&apos;em и Омахи. Диапазоны и стратегии упрощены для обучения.
-          </p>
-        </CardContent>
-      </Card>
+      {/* Донат: широкая золотая строка */}
+      <section aria-label="Поддержка проекта">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenCat(null)
+            onSelect('donate')
+          }}
+          className="w-full"
+        >
+          <Card className="border-gold/40 bg-gradient-to-r from-gold/15 via-gold/8 to-transparent hover:border-gold/70 hover:from-gold/25 transition-all">
+            <CardContent className="py-3.5 px-4 flex items-center justify-center gap-2.5">
+              <Heart className="w-5 h-5 text-gold" />
+              <span className="text-stone-50 text-sm font-normal">Поддержать Suited</span>
+              <ChevronRight className="w-4 h-4 text-stone-400" />
+            </CardContent>
+          </Card>
+        </button>
+      </section>
 
-      <footer className="text-center text-xs text-stone-600 pb-4">
-        Играйте ответственно. Покер-навыки тренируются практикой — по 10–15 минут в день.
+      {/* Футер: ответственная игра + сброс статистики */}
+      <footer className="flex flex-col items-center gap-2 pt-2 pb-2">
+        <p className="text-center text-[11px] text-stone-500 leading-relaxed max-w-md">
+          Играйте ответственно. Это образовательное приложение: без ставок и реальных денег.
+          Покер-навыки тренируются практикой — по 10–15 минут в день.
+        </p>
+        {totalAttempts > 0 && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button
+                type="button"
+                className="flex items-center gap-1.5 text-[11px] text-stone-600 hover:text-red-400 transition"
+                aria-label="Сбросить статистику"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Сбросить статистику
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Сбросить всю статистику?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Будут удалены ответы по всем режимам, статистика по типам задач, дневная статистика, серия дней, XP и бейджи. Действие необратимо.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={resetAll}
+                  className="bg-red-600 text-white hover:bg-red-500"
+                >
+                  Сбросить
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       </footer>
     </div>
   )

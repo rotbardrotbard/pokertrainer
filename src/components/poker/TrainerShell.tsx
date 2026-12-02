@@ -37,7 +37,7 @@ export function TrainerShell({ title, subtitle, trainerId, onBack, children }: T
         </Button>
         {stats !== null && (
           <div className="flex items-center gap-3 text-xs">
-            <span className="flex items-center gap-1 text-emerald-400">
+            <span className="flex items-center gap-1 text-gold">
               <Target className="w-3.5 h-3.5" />
               Сессия: {session === null ? 'новая' : `${session}%`}
             </span>
@@ -80,10 +80,10 @@ export function Feedback({ correct, headline, explanation, detail, onNext, nextL
   return (
     <Card className={cn(
       'border-2',
-      correct ? 'border-emerald-600/60 bg-emerald-950/30' : 'border-red-600/60 bg-red-950/30',
+      correct ? 'border-gold/60 bg-gold/10' : 'border-red-600/60 bg-red-950/30',
     )}>
       <CardContent className="p-4 sm:p-5 flex flex-col gap-3">
-        <div className={cn('flex items-center gap-2 font-normal text-lg', correct ? 'text-emerald-400' : 'text-red-400')}>
+        <div className={cn('flex items-center gap-2 font-normal text-lg', correct ? 'text-gold' : 'text-red-400')}>
           {correct ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
           {headline}
         </div>
@@ -97,7 +97,7 @@ export function Feedback({ correct, headline, explanation, detail, onNext, nextL
           <div
             className="sticky bottom-0 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-background via-background/90 to-transparent rounded-b-lg flex flex-col sm:flex-row gap-2 mt-1"
           >
-            <Button onClick={onNext} className="bg-emerald-600 text-white hover:bg-emerald-500 flex-1">
+            <Button onClick={onNext} className="bg-gold text-stone-950 hover:bg-gold/90 flex-1">
               <RotateCcw className="w-4 h-4" /> {nextLabel}
             </Button>
             <Button
@@ -112,7 +112,7 @@ export function Feedback({ correct, headline, explanation, detail, onNext, nextL
           <div
             className="sticky bottom-0 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-background via-background/90 to-transparent rounded-b-lg mt-1"
           >
-            <Button onClick={onNext} className="bg-emerald-600 text-white hover:bg-emerald-500 w-full sm:w-auto">
+            <Button onClick={onNext} className="bg-gold text-stone-950 hover:bg-gold/90 w-full sm:w-auto">
               <RotateCcw className="w-4 h-4" /> {nextLabel}
             </Button>
           </div>
@@ -154,7 +154,7 @@ export function KindStatsPanel({ rows, title = 'Точность по типам
                 <span className="text-stone-400 truncate">{r.label}</span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   <span className="text-stone-500">{r.stat!.attempts} отв.</span>
-                  <span className={cn('font-normal w-11 text-right', acc! >= 70 ? 'text-emerald-400' : acc! >= 50 ? 'text-amber-400' : 'text-red-400')}>
+                  <span className={cn('font-normal w-11 text-right', acc! >= 70 ? 'text-gold' : acc! >= 50 ? 'text-amber-400' : 'text-red-400')}>
                     {acc}%
                   </span>
                 </span>

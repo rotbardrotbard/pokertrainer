@@ -326,7 +326,7 @@ export function GlossaryTopic() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Поиск: сет, пот-оддсы, SPR, баррель…"
           aria-label="Поиск по словарю"
-          className="w-full h-10 rounded-md border border-stone-700 bg-stone-900/80 pl-9 pr-9 text-sm text-stone-100 placeholder:text-stone-500 outline-none focus:border-emerald-600 transition"
+          className="w-full h-10 rounded-md border border-stone-700 bg-stone-900/80 pl-9 pr-9 text-sm text-stone-100 placeholder:text-stone-500 outline-none focus:border-gold transition"
         />
         {query.length > 0 && (
           <button
@@ -347,7 +347,7 @@ export function GlossaryTopic() {
           aria-pressed={cat === null}
           className={cn(
             'px-2.5 h-8 rounded-md text-xs transition',
-            cat === null ? 'bg-emerald-600 text-white' : 'bg-neutral-800 text-stone-300 hover:bg-neutral-700',
+            cat === null ? 'bg-gold text-white' : 'bg-neutral-800 text-stone-300 hover:bg-neutral-700',
           )}
         >
           Все ({total})
@@ -360,7 +360,7 @@ export function GlossaryTopic() {
             aria-pressed={cat === g.name}
             className={cn(
               'px-2.5 h-8 rounded-md text-xs transition',
-              cat === g.name ? 'bg-emerald-600 text-white' : 'bg-neutral-800 text-stone-300 hover:bg-neutral-700',
+              cat === g.name ? 'bg-gold text-white' : 'bg-neutral-800 text-stone-300 hover:bg-neutral-700',
             )}
           >
             {g.name} ({g.terms.length})
@@ -381,7 +381,7 @@ export function GlossaryTopic() {
       ) : (
         visible.map((g) => (
           <div key={g.name} className="flex flex-col gap-2">
-            <h3 className="text-sm uppercase tracking-wide text-emerald-400/90">
+            <h3 className="text-sm uppercase tracking-wide text-gold/90">
               {g.name} <span className="text-stone-500 normal-case tracking-normal">· {g.terms.length}</span>
             </h3>
             <div className="flex flex-col divide-y divide-stone-800/80 rounded-lg border border-stone-700/70 bg-stone-900/40">

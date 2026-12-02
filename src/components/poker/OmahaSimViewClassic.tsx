@@ -33,8 +33,8 @@ const META = {
 }
 
 const CHIP_STYLES: Record<'raise' | 'call' | 'fold', string> = {
-  raise: 'bg-emerald-500/90 text-stone-950',
-  call: 'bg-sky-700/90 text-stone-50',
+  raise: 'bg-gold text-stone-950',
+  call: 'bg-call/90 text-stone-950',
   fold: 'bg-stone-800/70 text-stone-500',
 }
 
@@ -50,7 +50,7 @@ type ExamState = 'idle' | 'question' | 'results'
 
 /** Оценка за экзамен по проценту верных решений. */
 function examGrade(pct: number): { label: string; className: string } {
-  if (pct >= 90) return { label: 'Отлично', className: 'text-emerald-400' }
+  if (pct >= 90) return { label: 'Отлично', className: 'text-gold' }
   if (pct >= 70) return { label: 'Хорошо', className: 'text-amber-300' }
   if (pct >= 50) return { label: 'Удовлетворительно', className: 'text-orange-400' }
   return { label: 'Нужно повторить материал', className: 'text-red-400' }
@@ -90,7 +90,7 @@ function OpenGtoButton({ scenario, onOpenGto }: { scenario: OmahaSimScenarioSing
       size="sm"
       onClick={() => onOpenGto?.(gtoInitFor(scenario))}
       disabled={!onOpenGto}
-      className="border-emerald-700 text-emerald-300 hover:bg-emerald-900/40 hover:text-emerald-200 h-8 shrink-0"
+      className="border-gold/60 text-gold/80 hover:bg-gold/15 hover:text-gold/70 h-8 shrink-0"
     >
       Открыть в GTO-чартах
       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -121,7 +121,7 @@ function GtoChartPanel({ scenario, onOpenGto }: { scenario: OmahaSimScenarioSing
       <CardContent className="p-4 flex flex-col gap-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h3 className="text-sm font-normal text-stone-100 flex items-center gap-2 min-w-0">
-            <Compass className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Compass className="w-4 h-4 text-gold shrink-0" />
             <span className="truncate">
               GTO-чарт · {POSITION_NAMES_RU[scenario.position]} · стол {scenario.players}-max
             </span>
@@ -151,7 +151,7 @@ function GtoPostflopPanel({ scenario, streetLabel, onOpenGto }: { scenario: Omah
       <CardContent className="p-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h3 className="text-sm font-normal text-stone-100 flex items-center gap-2 min-w-0">
-            <Compass className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Compass className="w-4 h-4 text-gold shrink-0" />
             <span className="truncate">GTO-ориентир · {streetLabel} · 1 оппонент</span>
           </h3>
           <OpenGtoButton scenario={scenario} onOpenGto={onOpenGto} />
@@ -265,7 +265,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
     return (
       <>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Badge variant="outline" className="border-emerald-500/50 text-emerald-400">
+          <Badge variant="outline" className="border-gold/50 text-gold">
             {META.badge}
           </Badge>
           <Badge variant="outline" className="border-stone-600 text-stone-300">
@@ -319,14 +319,14 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
         <Button
           variant="outline"
           onClick={() => onAnswer('call')}
-          className="border-emerald-600 bg-emerald-800/50 text-emerald-100 hover:bg-emerald-700 hover:text-white"
+          className="border-call bg-call/90 text-stone-950 hover:bg-call"
         >
           {sc.actionLabels.call}
         </Button>
       )}
       {/* рейз доступен, только если ставка меньше стека (иначе — колл/фолд, как в движке) */}
       {sc.bet < sc.stack && (
-        <Button onClick={() => onAnswer('raise')} className="bg-emerald-600 text-white hover:bg-emerald-500">
+        <Button onClick={() => onAnswer('raise')} className="bg-gold text-stone-950 hover:bg-gold/90">
           {sc.actionLabels.raise}
         </Button>
       )}
@@ -346,7 +346,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
       <TrainerShell title={META.title} subtitle={META.subtitle} trainerId={trainerId} onBack={onBack}>
         <ScenarioCard>
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Badge variant="outline" className="border-emerald-500/50 text-emerald-400 gap-1.5">
+            <Badge variant="outline" className="border-gold/50 text-gold gap-1.5">
               <GraduationCap className="w-3.5 h-3.5" />
               Экзамен
             </Badge>
@@ -356,7 +356,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
           </div>
 
           <div className="h-1.5 rounded-full bg-stone-800 overflow-hidden">
-            <div className="h-full bg-emerald-600 transition-all" style={{ width: `${(answeredCount / examQueue.length) * 100}%` }} />
+            <div className="h-full bg-gold transition-all" style={{ width: `${(answeredCount / examQueue.length) * 100}%` }} />
           </div>
 
           {scenarioBody(sc, false)}
@@ -379,7 +379,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
               <span className="text-xs text-stone-400">
                 Ответ зафиксирован: <b className="text-stone-100 font-normal">{ACTION_RU[given]}</b>. Разбор всех ответов — в конце экзамена.
               </span>
-              <Button onClick={examNext} className="bg-emerald-600 text-white hover:bg-emerald-500 h-8 shrink-0">
+              <Button onClick={examNext} className="bg-gold text-stone-950 hover:bg-gold/90 h-8 shrink-0">
                 {isLast ? 'К результатам' : 'Следующий вопрос'}
                 <ChevronRight className="w-4 h-4" />
               </Button>
@@ -406,7 +406,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
       <TrainerShell title={META.title} subtitle={META.subtitle} trainerId={trainerId} onBack={onBack}>
         <ScenarioCard>
           <div className="flex items-center gap-2 text-sm text-stone-100">
-            <GraduationCap className="w-5 h-5 text-emerald-400" />
+            <GraduationCap className="w-5 h-5 text-gold" />
             Экзамен завершён
           </div>
 
@@ -422,7 +422,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
           </div>
 
           <div className="h-2 rounded-full bg-stone-800 overflow-hidden">
-            <div className={cn('h-full transition-all', pct >= 50 ? 'bg-emerald-600' : 'bg-red-600')} style={{ width: `${pct}%` }} />
+            <div className={cn('h-full transition-all', pct >= 50 ? 'bg-gold' : 'bg-red-600')} style={{ width: `${pct}%` }} />
           </div>
 
           <p className="text-xs text-stone-400">
@@ -435,7 +435,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
           )}
 
           <div className="flex flex-wrap gap-2">
-            <Button onClick={startExam} className="bg-emerald-600 text-white hover:bg-emerald-500">
+            <Button onClick={startExam} className="bg-gold text-stone-950 hover:bg-gold/90">
               Пройти экзамен снова
             </Button>
             <Button
@@ -466,14 +466,14 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs text-stone-500 w-6 shrink-0">{i + 1}.</span>
                       {ok
-                        ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        ? <CheckCircle2 className="w-4 h-4 text-gold shrink-0" />
                         : <XCircle className="w-4 h-4 text-red-400 shrink-0" />}
                       <Badge variant="outline" className="border-stone-700 text-stone-400">
                         {kindBadgeLabel(sc)}
                       </Badge>
                       <CardRow cards={sc.hero} size="sm" className="ml-1" />
                       <span className="text-xs text-stone-500 ml-auto">
-                        Ваш ответ: <b className={cn('font-normal', ok ? 'text-emerald-300' : 'text-red-300')}>{given ? ACTION_RU[given] : '—'}</b>
+                        Ваш ответ: <b className={cn('font-normal', ok ? 'text-gold/80' : 'text-red-300')}>{given ? ACTION_RU[given] : '—'}</b>
                         {!ok && <> · верно: <b className="text-stone-200 font-normal">{ACTION_RU[sc.correctAction]}</b></>}
                       </span>
                     </div>
@@ -507,13 +507,13 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
             <li>После ответа — чарт позиции и переход в раздел GTO с вашими параметрами</li>
             <li>Режим экзамена: серия раздач без подсказок — в конце оценка и разбор ошибок</li>
           </ul>
-          <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
             Начать сессию
           </Button>
 
           <div className="rounded-lg border border-stone-800 bg-neutral-900/60 p-4 flex flex-col gap-3">
             <div className="flex items-center gap-2 text-sm text-stone-100">
-              <GraduationCap className="w-4 h-4 text-emerald-400" />
+              <GraduationCap className="w-4 h-4 text-gold" />
               Режим экзамена
             </div>
             <p className="text-xs text-stone-400">
@@ -531,7 +531,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
                   className={cn(
                     'px-3 py-1.5 rounded-md text-xs border transition-colors min-h-[32px]',
                     examLen === n
-                      ? 'border-emerald-500 text-emerald-300 bg-emerald-900/40'
+                      ? 'border-gold text-gold/80 bg-gold/15'
                       : 'border-stone-700 text-stone-400 hover:bg-stone-800/60 hover:text-stone-200',
                   )}
                 >
@@ -542,7 +542,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
             <Button
               onClick={startExam}
               variant="outline"
-              className="border-emerald-600 text-emerald-300 hover:bg-emerald-900/40 hover:text-emerald-200 w-fit"
+              className="border-gold text-gold/80 hover:bg-gold/15 hover:text-gold/70 w-fit"
             >
               Начать экзамен
               <ChevronRight className="w-4 h-4" />
@@ -568,7 +568,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
     <div className="grid grid-cols-2 gap-2 text-center text-xs">
       <div className="rounded-lg border border-stone-800 bg-stone-900/60 p-3">
         <p className="text-stone-500">Эквити против случайной руки</p>
-        <p className="text-lg text-emerald-400 font-normal">{(scenario.sim.eq * 100).toFixed(1)}%</p>
+        <p className="text-lg text-gold font-normal">{(scenario.sim.eq * 100).toFixed(1)}%</p>
       </div>
       <div className="rounded-lg border border-stone-800 bg-stone-900/60 p-3">
         <p className="text-stone-500">Требуемые пот-оддсы</p>

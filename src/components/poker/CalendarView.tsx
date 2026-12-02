@@ -52,12 +52,13 @@ function formatDateRu(sel: { y: number; m: number; d: number }): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-/** Цвет ячейки по числу ответов за день */
+/** Цвет ячейки по числу ответов за день — золотая шкала из макета (5 уровней) */
 function intensityClass(attempts: number): string {
   if (attempts <= 0) return 'bg-stone-900/50 border-stone-800 text-stone-600'
-  if (attempts < 10) return 'bg-emerald-900/70 border-emerald-800 text-stone-100'
-  if (attempts < 25) return 'bg-emerald-800 border-emerald-600 text-stone-50'
-  return 'bg-emerald-600 border-emerald-500 text-white'
+  if (attempts < 5) return 'bg-gold/15 border-gold/30 text-stone-100'
+  if (attempts < 15) return 'bg-gold/35 border-gold/45 text-stone-50'
+  if (attempts < 30) return 'bg-gold/60 border-gold/70 text-stone-950'
+  return 'bg-gold border-gold text-stone-950'
 }
 
 interface DayCellInfo {
@@ -240,8 +241,8 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
                         className={cn(
                           'w-[11px] h-[11px] rounded-[3px] border shrink-0',
                           c.future ? 'opacity-0 pointer-events-none' : intensityClass(c.attempts),
-                          !c.future && c.attempts > 0 && 'hover:ring-1 hover:ring-emerald-400/60',
-                          !c.future && c.key === today && 'ring-1 ring-emerald-400/80',
+                          !c.future && c.attempts > 0 && 'hover:ring-1 hover:ring-gold/60',
+                          !c.future && c.key === today && 'ring-1 ring-gold/80',
                           !c.future && c.key === selected && 'ring-1 ring-gold',
                         )}
                         title={`${c.d} ${MONTHS_RU[c.m].toLowerCase()} ${c.y}: ${c.attempts === 0 ? 'нет занятий' : `${c.attempts} ответов`}`}
@@ -260,7 +261,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
       {!hasAnyData && (
         <Card className="border-stone-800 bg-stone-900/50">
           <CardContent className="p-4 flex items-start gap-3">
-            <Info className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+            <Info className="w-4 h-4 text-gold mt-0.5 shrink-0" />
             <p className="text-xs text-stone-400 leading-relaxed">
               Дневная статистика копится с момента этого обновления — раньше ответы сохранялись только общими итогами.
               Пройдите любую тренировку, и день закрасится в календаре.
@@ -313,9 +314,9 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
                   className={cn(
                     'aspect-square rounded-md border text-xs flex items-center justify-center transition',
                     intensityClass(c.attempts),
-                    c.attempts > 0 && 'hover:ring-1 hover:ring-emerald-400/60',
-                    c.isToday && 'ring-1 ring-emerald-400/80',
-                    selected === c.key && 'ring-2 ring-emerald-400',
+                    c.attempts > 0 && 'hover:ring-1 hover:ring-gold/60',
+                    c.isToday && 'ring-1 ring-gold/80',
+                    selected === c.key && 'ring-2 ring-gold',
                     c.isFuture && 'opacity-40',
                   )}
                 >
@@ -328,7 +329,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
           {/* Легенда */}
           <div className="flex items-center justify-end gap-1.5 text-[11px] text-stone-500">
             <span>меньше</span>
-            {[0, 5, 15, 30].map((n) => (
+            {[0, 3, 8, 20, 40].map((n) => (
               <span key={n} className={cn('w-3.5 h-3.5 rounded-sm border', intensityClass(n))} />
             ))}
             <span>больше</span>
@@ -346,7 +347,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
         </Card>
         <Card className="border-stone-800 bg-stone-900/50">
           <CardContent className="p-3 flex flex-col gap-0.5">
-            <span className={cn('text-xl font-normal', monthSummary.acc !== null && monthSummary.acc >= 70 ? 'text-emerald-400' : 'text-stone-50')}>
+            <span className={cn('text-xl font-normal', monthSummary.acc !== null && monthSummary.acc >= 70 ? 'text-gold' : 'text-stone-50')}>
               {monthSummary.acc === null ? '—' : `${monthSummary.acc}%`}
             </span>
             <span className="text-[11px] text-stone-400">точность за месяц</span>
@@ -378,7 +379,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-normal text-stone-100">{formatDateRu(sel)}</h2>
             {selected === today && (
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400">сегодня</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-gold/15 border border-gold/50 text-gold">сегодня</span>
             )}
           </div>
 
@@ -393,7 +394,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
                   Ответов: <b className="text-stone-100 font-normal">{selTotals.attempts}</b>
                 </span>
                 {selAcc !== null && (
-                  <span className={cn('font-normal', selAcc >= 70 ? 'text-emerald-400' : selAcc >= 50 ? 'text-amber-400' : 'text-red-400')}>
+                  <span className={cn('font-normal', selAcc >= 70 ? 'text-gold' : selAcc >= 50 ? 'text-amber-400' : 'text-red-400')}>
                     Точность: {selAcc}%
                   </span>
                 )}
@@ -406,7 +407,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
                       <span className="text-stone-400 truncate">{TRAINER_LABELS[id]}</span>
                       <span className="flex items-center gap-1.5 shrink-0">
                         <span className="text-stone-500">{v.attempts} отв.</span>
-                        <span className={cn('w-11 text-right font-normal', acc !== null && acc >= 70 ? 'text-emerald-400' : acc !== null && acc >= 50 ? 'text-amber-400' : 'text-red-400')}>
+                        <span className={cn('w-11 text-right font-normal', acc !== null && acc >= 70 ? 'text-gold' : acc !== null && acc >= 50 ? 'text-amber-400' : 'text-red-400')}>
                           {acc === null ? '—' : `${acc}%`}
                         </span>
                       </span>
@@ -422,10 +423,10 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
               {selEntry.exams.map((ex, i) => (
                 <div key={i} className="flex items-center justify-between gap-2 text-xs">
                   <span className="flex items-center gap-1.5 text-stone-300 truncate">
-                    <Trophy className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <Trophy className="w-3.5 h-3.5 text-gold shrink-0" />
                     Экзамен · {TRAINER_LABELS[ex.trainer]}
                   </span>
-                  <span className={cn('font-normal shrink-0', ex.pct >= 70 ? 'text-emerald-400' : 'text-amber-400')}>{ex.pct}%</span>
+                  <span className={cn('font-normal shrink-0', ex.pct >= 70 ? 'text-gold' : 'text-amber-400')}>{ex.pct}%</span>
                 </div>
               ))}
             </div>

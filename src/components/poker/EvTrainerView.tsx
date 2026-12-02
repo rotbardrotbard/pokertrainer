@@ -41,7 +41,7 @@ export function EvTrainerView({ onBack }: { onBack: () => void }) {
             <li>EV &gt; 0 — колл прибылен, EV &lt; 0 — фолд правильнее</li>
             <li>Порог: эквити &gt; колл / (банк + 2 × колл)</li>
           </ul>
-          <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
             Начать сессию
           </Button>
         </ScenarioCard>
@@ -66,7 +66,7 @@ export function EvTrainerView({ onBack }: { onBack: () => void }) {
             const isChosen = chosen === v
             let cls = 'border-stone-600 bg-stone-800/60 text-stone-100 hover:bg-stone-700 hover:text-white'
             if (chosen !== null) {
-              if (isCorrect) cls = 'border-emerald-500 bg-emerald-900/50 text-emerald-100'
+              if (isCorrect) cls = 'border-gold bg-gold/20 text-gold'
               else if (isChosen) cls = 'border-red-500 bg-red-900/40 text-red-100'
             }
             return (

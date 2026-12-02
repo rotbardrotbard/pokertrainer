@@ -37,7 +37,7 @@ export function SimulatorView({ onBack }: { onBack: () => void }) {
             Тренируйте решения на префлопе и постфлопе: открытие рейза, защита против рейза, коллы по пот-оддсам.
             После каждого ответа — подробный разбор с эквити и диапазонами.
           </p>
-          <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
             Начать сессию
           </Button>
         </ScenarioCard>
@@ -52,7 +52,7 @@ export function SimulatorView({ onBack }: { onBack: () => void }) {
     <TrainerShell title="Симулятор Holdem" subtitle="Принимайте решения, как за реальным столом" trainerId="sim" onBack={onBack}>
       <ScenarioCard>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Badge variant="outline" className="border-emerald-500/50 text-emerald-400">
+          <Badge variant="outline" className="border-gold/50 text-gold">
             {scenario.kind === 'open' ? 'Префлоп · открытие' : scenario.kind === 'vsRaise' ? 'Префлоп · против рейза' : 'Постфлоп'}
           </Badge>
           {scenario.kind !== 'postflop' && (
@@ -96,12 +96,12 @@ export function SimulatorView({ onBack }: { onBack: () => void }) {
               <Button
                 variant="outline"
                 onClick={() => answer('call')}
-                className="border-emerald-600 bg-emerald-800/50 text-emerald-100 hover:bg-emerald-700 hover:text-white"
+                className="border-call bg-call/90 text-stone-950 hover:bg-call"
               >
                 {scenario.actionLabels.call}
               </Button>
             )}
-            <Button onClick={() => answer('raise')} className="bg-emerald-600 text-white hover:bg-emerald-500">
+            <Button onClick={() => answer('raise')} className="bg-gold text-stone-950 hover:bg-gold/90">
               {scenario.actionLabels.raise}
             </Button>
           </div>

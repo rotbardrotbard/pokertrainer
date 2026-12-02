@@ -249,7 +249,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
                 onClick={() => changeGame(g)}
                 className={cn(
                   'px-3 h-8 rounded-sm text-sm font-normal transition shrink-0',
-                  game === g ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
+                  game === g ? 'bg-gold text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
                 )}
               >
                 {GAME_NAMES_RU[g]}
@@ -292,7 +292,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
               }}
               className={cn(
                 'w-8 h-8 rounded-sm text-sm font-normal transition shrink-0',
-                opponents === n ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
+                opponents === n ? 'bg-gold text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
               )}
             >
               {n}
@@ -312,7 +312,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
                   <select
                     value={ranges[i] ?? 'random'}
                     onChange={(e) => setRanges((prev) => ({ ...prev, [i]: e.target.value }))}
-                    className="flex-1 bg-stone-800 border border-stone-700 text-stone-200 rounded-md text-xs px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="flex-1 bg-stone-800 border border-stone-700 text-stone-200 rounded-md text-xs px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-gold"
                     aria-label={`Диапазон оппонента ${i + 1}`}
                   >
                     {RANGE_PRESETS.map((p) => (
@@ -346,9 +346,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
                       'w-9 h-9 rounded-md text-sm font-normal border transition shrink-0',
                       used
                         ? 'bg-stone-900/40 border-stone-800 text-stone-600 line-through cursor-not-allowed'
-                        : (s === 1 || s === 2)
-                          ? 'bg-stone-900 border-stone-700 text-red-400 hover:bg-stone-700'
-                          : 'bg-stone-900 border-stone-700 text-stone-100 hover:bg-stone-700',
+                        : ['text-stone-100', 'text-[#e5484d]', 'text-stone-400', 'text-gold'][s] + ' bg-stone-900 border-stone-700 hover:bg-stone-700',
                     )}
                     aria-label={`Выбрать ${code}`}
                   >
@@ -366,7 +364,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
         </p>
 
         <div className="flex gap-2">
-          <Button onClick={run} disabled={!canCompute || sim.running} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={run} disabled={!canCompute || sim.running} className="bg-gold text-stone-950 hover:bg-gold/90">
             {sim.running ? `Расчёт… ${Math.round(sim.progress)}%` : 'Рассчитать эквити'}
           </Button>
           <Button
@@ -400,7 +398,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
         <Card className="border-stone-800 bg-neutral-900/60">
           <CardContent className="p-4 sm:p-6 flex flex-col gap-4">
             <div className="flex items-baseline gap-3">
-              <span className="text-4xl sm:text-5xl font-light text-emerald-400">
+              <span className="text-4xl sm:text-5xl font-light text-gold">
                 {(result.win * 100).toFixed(1)}%
               </span>
               <span className="text-sm text-stone-400">
@@ -417,7 +415,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
               </div>
             ))}
             <div className="h-3 w-full rounded-full overflow-hidden bg-stone-800 flex">
-              <div className="bg-emerald-500 h-full" style={{ width: `${result.win * 100}%` }} />
+              <div className="bg-gold h-full" style={{ width: `${result.win * 100}%` }} />
               <div className="bg-stone-500 h-full" style={{ width: `${result.tie * 100}%` }} />
               <div className="bg-red-800 h-full" style={{ width: `${result.lose * 100}%` }} />
             </div>
@@ -452,7 +450,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
                     <div key={x.cat} className="flex items-center gap-2 text-xs">
                       <span className="w-28 text-stone-400">{handCategoryName(x.cat)}</span>
                       <div className="flex-1 h-2 bg-stone-800 rounded-full overflow-hidden">
-                        <div className="bg-emerald-500/80 h-full" style={{ width: `${Math.min(100, x.pct)}%` }} />
+                        <div className="bg-gold/80 h-full" style={{ width: `${Math.min(100, x.pct)}%` }} />
                       </div>
                       <span className="w-12 text-right text-stone-300">{x.pct.toFixed(1)}%</span>
                     </div>
@@ -493,7 +491,7 @@ function SlotRow({
             onClick={() => (cards[id] ? onClear(id) : onSelect(id))}
             className={cn(
               'rounded-lg transition',
-              activeSlot === id && 'ring-2 ring-emerald-400 ring-offset-1 ring-offset-neutral-900',
+              activeSlot === id && 'ring-2 ring-gold ring-offset-1 ring-offset-neutral-900',
             )}
             aria-label={cards[id] ? 'Очистить слот' : 'Выбрать слот'}
           >

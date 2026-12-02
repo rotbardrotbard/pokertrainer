@@ -110,7 +110,7 @@ export function MathTrainerView({ onBack }: { onBack: () => void }) {
               stat: kindStats[`math:${k}`],
             }))}
           />
-          <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
             Начать сессию
           </Button>
         </ScenarioCard>
@@ -121,7 +121,7 @@ export function MathTrainerView({ onBack }: { onBack: () => void }) {
   return (
     <TrainerShell title="Математика покера" subtitle="Пот-оддсы, эквити, правило 2 и 4, MDF, SPR и блефы" trainerId="math" onBack={onBack}>
       <ScenarioCard>
-        <span className="inline-block w-fit text-[11px] uppercase tracking-wider text-emerald-300 border border-neutral-600/60 rounded px-2 py-0.5 bg-neutral-800/70">
+        <span className="inline-block w-fit text-[11px] uppercase tracking-wider text-gold/80 border border-neutral-600/60 rounded px-2 py-0.5 bg-neutral-800/70">
           {KIND_LABELS_RU[question.kind]}
         </span>
         <p className="text-sm text-stone-100 font-medium">{question.prompt}</p>
@@ -137,7 +137,7 @@ export function MathTrainerView({ onBack }: { onBack: () => void }) {
             aria-label="Ваш ответ"
           />
           {question.unit && <span className="text-stone-400 text-sm">{UNIT_LABELS[question.unit]}</span>}
-          <Button onClick={submit} disabled={answeredCorrect !== null || answer.trim() === ''} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={submit} disabled={answeredCorrect !== null || answer.trim() === ''} className="bg-gold text-stone-950 hover:bg-gold/90">
             Ответить
           </Button>
         </div>

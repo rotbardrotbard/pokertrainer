@@ -86,7 +86,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
         <select
           value={players}
           onChange={(e) => changePlayers(Number(e.target.value))}
-          className="h-8 rounded-md bg-stone-800 border border-stone-700 text-stone-200 text-sm font-normal px-2.5 cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          className="h-8 rounded-md bg-stone-800 border border-stone-700 text-stone-200 text-sm font-normal px-2.5 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gold"
           aria-label="Размер стола"
         >
           {SIZES.map((n) => (
@@ -101,7 +101,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
             size="sm"
             variant={effectivePos === p ? 'default' : 'outline'}
             onClick={() => changePos(p)}
-            className={cn('shrink-0', effectivePos === p ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700')}
+            className={cn('shrink-0', effectivePos === p ? 'bg-gold text-stone-950 hover:bg-gold/90' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700')}
           >
             {p}
           </Button>
@@ -112,7 +112,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           size="sm"
           variant={mode === 'open' ? 'default' : 'outline'}
           onClick={() => setMode('open')}
-          className={cn('shrink-0', mode === 'open' ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200')}
+          className={cn('shrink-0', mode === 'open' ? 'bg-gold text-stone-950 hover:bg-gold/90' : 'border-stone-600 bg-stone-800/60 text-stone-200')}
         >
           Открытие
         </Button>
@@ -123,7 +123,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           disabled={!vsRaiseAvailable}
           title={vsRaiseAvailable ? undefined : 'Эта позиция действует первой — против рейза не играет'}
           className={cn('shrink-0', mode === 'vsRaise'
-            ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+            ? 'bg-gold text-stone-950 hover:bg-gold/90'
             : 'border-stone-600 bg-stone-800/60 text-stone-200 disabled:opacity-40 disabled:cursor-not-allowed')}
         >
           Против рейза
@@ -139,7 +139,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
               size="sm"
               variant={effectiveRaiser === r ? 'default' : 'outline'}
               onClick={() => setRaiser(r)}
-              className={cn('shrink-0', effectiveRaiser === r ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700')}
+              className={cn('shrink-0', effectiveRaiser === r ? 'bg-gold text-stone-950 hover:bg-gold/90' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700')}
             >
               {r}
             </Button>

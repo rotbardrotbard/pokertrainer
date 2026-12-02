@@ -55,7 +55,7 @@ export function OutsTrainerView({ onBack }: { onBack: () => void }) {
               stat: kindStats[`outs:${s.scenario}`],
             }))}
           />
-          <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
             Начать сессию
           </Button>
         </ScenarioCard>
@@ -69,7 +69,7 @@ export function OutsTrainerView({ onBack }: { onBack: () => void }) {
   return (
     <TrainerShell title="Аутсы и эквити" subtitle="Считайте карты, которые делают руку победной" trainerId="outs" onBack={onBack}>
       <ScenarioCard>
-        <span className="inline-block w-fit text-[11px] uppercase tracking-wider text-emerald-300 border border-neutral-600/60 rounded px-2 py-0.5 bg-neutral-800/70">
+        <span className="inline-block w-fit text-[11px] uppercase tracking-wider text-gold/80 border border-neutral-600/60 rounded px-2 py-0.5 bg-neutral-800/70">
           {question.scenario}
         </span>
         <div className="flex flex-col gap-3">
@@ -102,7 +102,7 @@ export function OutsTrainerView({ onBack }: { onBack: () => void }) {
             className="w-32 bg-stone-900 border-stone-700 text-stone-100"
             aria-label="Количество аутсов"
           />
-          <Button onClick={submit} disabled={answeredCorrect !== null || answer.trim() === ''} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={submit} disabled={answeredCorrect !== null || answer.trim() === ''} className="bg-gold text-stone-950 hover:bg-gold/90">
             Ответить
           </Button>
         </div>

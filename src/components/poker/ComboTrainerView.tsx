@@ -36,7 +36,7 @@ export function ComboTrainerView({ onBack }: { onBack: () => void }) {
             <li>Иерархия: старшая карта → пара → две пары → сет → стрит → флеш → фулл-хаус → каре → стрит-флеш</li>
             <li>Из 5–7 карт (2 ваши + доска 3–5 карт) всегда берутся только лучшие 5</li>
           </ul>
-          <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
+          <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
             Начать сессию
           </Button>
         </ScenarioCard>

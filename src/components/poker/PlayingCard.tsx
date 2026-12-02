@@ -30,6 +30,10 @@ const suitSizes = {
   lg: 'text-3xl',
 }
 
+// 4-цветная колода Suited: ♠ чёрный · ♥ #92000A · ♦ тёмно-серый · ♣ золото
+// (для светлой карты — затемнённое золото #a8842c, читаемое на белом фоне)
+const SUIT_TEXT = ['text-stone-900', 'text-[#92000A]', 'text-stone-500', 'text-[#a8842c]']
+
 export function PlayingCard({ card, faceDown, empty, size = 'md', highlighted, dimmed, className }: PlayingCardProps) {
   if (empty && !card) {
     return (
@@ -59,14 +63,14 @@ export function PlayingCard({ card, faceDown, empty, size = 'md', highlighted, d
       </div>
     )
   }
-  const isRed = card.s === 1 || card.s === 2 // ♥ ♦
+  const suitColor = SUIT_TEXT[card.s] ?? 'text-stone-900'
   return (
     <div
       className={cn(
         sizeClasses[size],
         'bg-gradient-to-br from-stone-50 to-stone-200 border border-stone-300 shadow-md relative flex flex-col items-center justify-center select-none transition-transform',
-        isRed ? 'text-red-600' : 'text-stone-900',
-        highlighted && 'ring-2 ring-emerald-400 ring-offset-1 ring-offset-neutral-900 scale-105 z-10',
+        suitColor,
+        highlighted && 'ring-2 ring-gold ring-offset-1 ring-offset-neutral-900 scale-105 z-10',
         dimmed && 'opacity-40',
         className,
       )}

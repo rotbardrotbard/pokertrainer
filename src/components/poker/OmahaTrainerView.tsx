@@ -101,7 +101,7 @@ export function OmahaTrainerView({ variant, onBack }: { variant: OmahaVariant; o
           </ul>
         </>
       )}
-      <Button onClick={next} className="bg-emerald-600 text-white hover:bg-emerald-500">
+      <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
         Начать сессию
       </Button>
     </ScenarioCard>
@@ -139,7 +139,7 @@ export function OmahaTrainerView({ variant, onBack }: { variant: OmahaVariant; o
           <p className="text-sm text-stone-100">Кто побеждает в этой раздаче?</p>
           {!classicAnswer && (
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => answerClassic('hero')} className="bg-emerald-600 text-white hover:bg-emerald-500">
+              <Button onClick={() => answerClassic('hero')} className="bg-gold text-stone-950 hover:bg-gold/90">
                 Игрок 1 (вы)
               </Button>
               <Button variant="outline" onClick={() => answerClassic('tie')} className="border-stone-600 bg-stone-800/60 text-stone-100 hover:bg-stone-700">
@@ -204,7 +204,7 @@ export function OmahaTrainerView({ variant, onBack }: { variant: OmahaVariant; o
         {doubleAnswer && (
           <div className="flex flex-col gap-1 pl-1 border-l-2 border-stone-800 ml-0.5">
             <p className="text-xs text-stone-300">
-              Игрок 1: <span className="text-emerald-400">{doubleQ.heroNames[qi]}</span>
+              Игрок 1: <span className="text-gold">{doubleQ.heroNames[qi]}</span>
             </p>
             <p className="text-xs text-stone-300">
               Игрок 2: <span className="text-red-300">{doubleQ.villainNames[qi]}</span>
@@ -242,7 +242,7 @@ export function OmahaTrainerView({ variant, onBack }: { variant: OmahaVariant; o
         <p className="text-sm text-stone-100">На каких досках побеждает Игрок 1 (вы)?</p>
         {!doubleAnswer && (
           <div className={cn('grid grid-cols-2 sm:grid-cols-4 gap-2')}>
-            <Button onClick={() => answerDouble('both')} className="bg-emerald-600 text-white hover:bg-emerald-500">
+            <Button onClick={() => answerDouble('both')} className="bg-gold text-stone-950 hover:bg-gold/90">
               Обе доски
             </Button>
             <Button variant="outline" onClick={() => answerDouble('b1')} className="border-stone-600 bg-stone-800/60 text-stone-100 hover:bg-stone-700">

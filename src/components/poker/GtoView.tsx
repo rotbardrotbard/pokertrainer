@@ -53,29 +53,29 @@ const FACING_OPTIONS: Array<{ pct: number; label: string }> = [
 ]
 
 const ACTION_STYLES: Record<'raise' | 'call' | 'fold', string> = {
-  raise: 'bg-emerald-500/90 text-stone-950',
-  call: 'bg-call/90 text-stone-50',
+  raise: 'bg-gold text-stone-950',
+  call: 'bg-call/90 text-stone-950',
   fold: 'bg-stone-800/70 text-stone-500',
 }
 
 const TIER_DOT: Record<'bet' | 'call' | 'fold', string> = {
-  bet: 'bg-emerald-500',
+  bet: 'bg-gold',
   call: 'bg-call',
   fold: 'bg-red-500',
 }
 
 const MIX_CHIP: Record<string, string> = {
-  bet: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-  raise: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+  bet: 'bg-gold/15 text-gold/80 border border-gold/40',
+  raise: 'bg-gold/15 text-gold/80 border border-gold/40',
   check: 'bg-stone-700/60 text-stone-200 border border-stone-600',
-  call: 'bg-call/15 text-sky-300 border border-call/30',
+  call: 'bg-call/15 text-stone-300 border border-call/30',
   fold: 'bg-stone-800 text-stone-400 border border-stone-700',
 }
 
 const VERDICT_CHIP: Record<string, string> = {
-  call: 'bg-sky-600/80 text-white',
+  call: 'bg-call text-stone-950',
   fold: 'bg-red-800/80 text-stone-100',
-  raise: 'bg-emerald-600/90 text-white',
+  raise: 'bg-gold/90 text-white',
   mix: 'bg-amber-600/80 text-white',
 }
 
@@ -204,7 +204,7 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
           <select
             value={players}
             onChange={(e) => changePlayers(Number(e.target.value))}
-            className="h-8 rounded-sm bg-stone-800 border border-stone-700 text-stone-200 text-sm font-normal px-2.5 cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500 shrink-0"
+            className="h-8 rounded-sm bg-stone-800 border border-stone-700 text-stone-200 text-sm font-normal px-2.5 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gold shrink-0"
             aria-label="Размер стола"
           >
             {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
@@ -339,7 +339,7 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
               <p className="text-xs text-stone-300">{plan.textureNote}</p>
             </div>
             {plan.facingLabel && (
-              <p className="text-xs text-sky-300">Сценарий: {plan.facingLabel.toLowerCase()} — ниже вердикты и границы по каждому тиру</p>
+              <p className="text-xs text-stone-300">Сценарий: {plan.facingLabel.toLowerCase()} — ниже вердикты и границы по каждому тиру</p>
             )}
 
             <div className="flex flex-col gap-2">
@@ -374,7 +374,7 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
 function btnCls(active: boolean): string {
   return cn(
     'px-3 h-8 rounded-sm text-xs sm:text-sm font-normal transition shrink-0',
-    active ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
+    active ? 'bg-gold text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
   )
 }
 
@@ -421,7 +421,7 @@ function TierCard({ t, facingPct }: { t: TierPlan; facingPct: number | null }) {
         <span className="text-sm font-normal text-stone-100">{t.tier}</span>
         <span className="text-xs text-stone-500">{t.examples}</span>
       </div>
-      <p className="text-xs text-stone-300 pl-4"><span className="text-emerald-400">На инициативе:</span> {t.line}</p>
+      <p className="text-xs text-stone-300 pl-4"><span className="text-gold">На инициативе:</span> {t.line}</p>
       <div className="flex flex-wrap gap-1.5 pl-4">
         {t.mix.map((m, i) => (
           <span key={i} className={cn('px-2 py-0.5 rounded text-[11px] font-normal', MIX_CHIP[m.action] ?? MIX_CHIP.fold)}>
@@ -438,7 +438,7 @@ function TierCard({ t, facingPct }: { t: TierPlan; facingPct: number | null }) {
           <span className="text-xs text-stone-300">{t.verdict.note}</span>
         </div>
       )}
-      <p className="text-xs text-stone-400 pl-4"><span className="text-sky-400">Границы:</span> {t.vsBetNote}</p>
+      <p className="text-xs text-stone-400 pl-4"><span className="text-stone-300">Границы:</span> {t.vsBetNote}</p>
       {t.textureNote && <p className="text-xs text-amber-300/70 pl-4">Текстура: {t.textureNote}</p>}
     </div>
   )
@@ -505,18 +505,19 @@ function PreflopHoldem({
 }
 
 function LegendHoldem({ situation }: { situation: 'open' | 'vsraise' }) {
+  // пилюли-чипы над сеткой — в едином стиле с «Диапазонами префлоп»
   return (
-    <div className="flex flex-wrap gap-3 text-xs">
-      <span className="flex items-center gap-1.5">
-        <span className="w-3.5 h-3.5 rounded-sm bg-emerald-500/90 inline-block" /> {situation === 'open' ? 'Рейз (открытие)' : '3бет'}
+    <div className="flex flex-wrap gap-2 text-xs">
+      <span className="flex items-center gap-1.5 rounded-full bg-gold/90 text-stone-950 px-2.5 py-1 font-normal">
+        <span className="w-2 h-2 rounded-full bg-stone-950/70 inline-block" /> {situation === 'open' ? 'Рейз (открытие)' : '3бет'}
       </span>
       {situation === 'vsraise' && (
-        <span className="flex items-center gap-1.5">
-          <span className="w-3.5 h-3.5 rounded-sm bg-call/90 inline-block" /> Колл
+        <span className="flex items-center gap-1.5 rounded-full bg-call/90 text-stone-950 px-2.5 py-1 font-normal">
+          <span className="w-2 h-2 rounded-full bg-stone-950/50 inline-block" /> Колл
         </span>
       )}
-      <span className="flex items-center gap-1.5">
-        <span className="w-3.5 h-3.5 rounded-sm bg-stone-800/70 border border-stone-700 inline-block" /> Фолд
+      <span className="flex items-center gap-1.5 rounded-full bg-stone-800/80 border border-stone-700 text-stone-300 px-2.5 py-1 font-normal">
+        <span className="w-2 h-2 rounded-full bg-stone-600 inline-block" /> Фолд
       </span>
     </div>
   )
@@ -579,7 +580,7 @@ function PreflopOmaha({
             <span className="text-xs text-stone-400">Примеры рук на колл:</span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               {callHands.map((h, i) => (
-                <span key={i} className="px-2 py-1.5 rounded-md bg-stone-900 border border-sky-800 text-xs text-stone-100 text-center">
+                <span key={i} className="px-2 py-1.5 rounded-md bg-stone-900 border border-stone-600 text-xs text-stone-100 text-center">
                   {handToSymbols(h)}
                 </span>
               ))}
@@ -596,7 +597,7 @@ function PreflopOmaha({
               <div key={c.label} className="flex items-center gap-2 text-xs">
                 <span className="w-40 text-stone-400 shrink-0">{c.label}</span>
                 <div className="flex-1 h-2 bg-stone-800 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500/80 h-full" style={{ width: `${Math.min(100, c.pct)}%` }} />
+                  <div className="bg-gold/80 h-full" style={{ width: `${Math.min(100, c.pct)}%` }} />
                 </div>
                 <span className="w-10 text-right text-stone-300">{c.pct}%</span>
               </div>

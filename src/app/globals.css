@@ -57,7 +57,7 @@
 :root {
   --radius: 0.75rem; /* карточки 12px, чипы 8px (radius-sm) */
   --gold: #d4af37;
-  --call: #0284c7;
+  --call: #b6bfca; /* колл: серебро/титан (синий исключён из палитры) */
   --warn: #f59e0b;
   --card-soft: #262a30;
   --background: oklch(1 0 0);
@@ -96,14 +96,15 @@
 .dark {
   /* токены палитры Suited: bg-page / bg-card / bg-card-soft / border /
      text-primary / text-secondary / text-muted + акценты action/call/error/warn/gold */
+  /* палитра «чёрное золото»: фон графит, акцент — золото #d4af37, колл — серебро */
   --background: #15171b;
   --foreground: #f5f5f4;
   --card: #1e2126;
   --card-foreground: #f5f5f4;
   --popover: #1e2126;
   --popover-foreground: #f5f5f4;
-  --primary: #10b981;
-  --primary-foreground: #ffffff;
+  --primary: #d4af37;
+  --primary-foreground: #1c1917;
   --secondary: #262a30;
   --secondary-foreground: #f5f5f4;
   --muted: #262a30;
@@ -113,24 +114,24 @@
   --destructive: #dc2626;
   --border: #2c3036;
   --input: #2c3036;
-  --ring: #10b981;
+  --ring: #d4af37;
   --gold: #d4af37;
-  --call: #0284c7;
+  --call: #b6bfca;
   --warn: #f59e0b;
   --card-soft: #262a30;
-  --chart-1: #10b981;
-  --chart-2: #34d399;
-  --chart-3: #84cc16;
-  --chart-4: #2dd4bf;
-  --chart-5: #ef4444;
+  --chart-1: #d4af37;
+  --chart-2: #b6bfca;
+  --chart-3: #a8842c;
+  --chart-4: #78716c;
+  --chart-5: #dc2626;
   --sidebar: #1e2126;
   --sidebar-foreground: #e7e5e4;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: #d4af37;
+  --sidebar-primary-foreground: #1c1917;
   --sidebar-accent: #26292f;
   --sidebar-accent-foreground: #e7e5e4;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: #10b981;
+  --sidebar-ring: #d4af37;
 }
 
 @layer base {
@@ -139,8 +140,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* золотые блики сверху — как на эмблеме бренда */
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(154, 163, 175, 0.07), transparent),
+      radial-gradient(ellipse 70% 45% at 50% -12%, rgba(212, 175, 55, 0.07), transparent),
       radial-gradient(ellipse 60% 40% at 50% 110%, rgba(154, 163, 175, 0.03), transparent);
     background-attachment: fixed;
   }

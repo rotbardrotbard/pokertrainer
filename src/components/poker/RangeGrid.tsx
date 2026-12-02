@@ -20,8 +20,8 @@ export function classFor(row: number, col: number): string {
 export type RangeCellAction = 'raise' | 'call' | 'fold'
 
 const actionStyles: Record<RangeCellAction, string> = {
-  raise: 'bg-emerald-500/90 text-stone-950',
-  call: 'bg-call/90 text-stone-50',
+  raise: 'bg-gold text-stone-950',
+  call: 'bg-call/90 text-stone-950',
   fold: 'bg-stone-800/70 text-stone-500',
 }
 
@@ -109,16 +109,17 @@ export function actionLabel(a: RangeCellAction): string {
 }
 
 export function RangeLegend() {
+  // пилюли-чипы над сеткой: золото — рейз, серебро — колл, тёмный — фолд
   return (
-    <div className="flex flex-wrap gap-3 text-xs">
-      <span className="flex items-center gap-1.5">
-        <span className="w-3.5 h-3.5 rounded-sm bg-emerald-500/90 inline-block" /> Рейз
+    <div className="flex flex-wrap gap-2 text-xs">
+      <span className="flex items-center gap-1.5 rounded-full bg-gold/90 text-stone-950 px-2.5 py-1 font-normal">
+        <span className="w-2 h-2 rounded-full bg-stone-950/70 inline-block" /> Рейз / 3бет
       </span>
-      <span className="flex items-center gap-1.5">
-        <span className="w-3.5 h-3.5 rounded-sm bg-call/90 inline-block" /> Колл
+      <span className="flex items-center gap-1.5 rounded-full bg-call/90 text-stone-950 px-2.5 py-1 font-normal">
+        <span className="w-2 h-2 rounded-full bg-stone-950/50 inline-block" /> Колл
       </span>
-      <span className="flex items-center gap-1.5">
-        <span className="w-3.5 h-3.5 rounded-sm bg-stone-800/70 border border-stone-700 inline-block" /> Фолд
+      <span className="flex items-center gap-1.5 rounded-full bg-stone-800/80 border border-stone-700 text-stone-300 px-2.5 py-1 font-normal">
+        <span className="w-2 h-2 rounded-full bg-stone-600 inline-block" /> Фолд
       </span>
     </div>
   )
