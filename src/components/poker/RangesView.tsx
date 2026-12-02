@@ -10,6 +10,7 @@ import {
   Position, openRangeClassesFor, vsRaiseCharts, rangePercent,
   POSITION_NAMES_RU, validRaisersFor, tablePositions,
 } from '@/lib/poker/ranges'
+import { cn } from '@/lib/utils'
 
 type Mode = 'open' | 'vsRaise'
 
@@ -80,28 +81,27 @@ export function RangesView({ onBack }: { onBack: () => void }) {
       trainerId="ranges"
       onBack={onBack}
     >
-      <div className="flex flex-wrap gap-1.5 items-center">
-        <span className="text-xs text-stone-400 mr-1">Стол:</span>
-        {SIZES.map((n) => (
-          <Button
-            key={n}
-            size="sm"
-            variant={players === n ? 'default' : 'outline'}
-            onClick={() => changePlayers(n)}
-            className={players === n ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700'}
-          >
-            {n}-max
-          </Button>
-        ))}
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-stone-400">Стол:</span>
+        <select
+          value={players}
+          onChange={(e) => changePlayers(Number(e.target.value))}
+          className="h-8 rounded-md bg-stone-800 border border-stone-700 text-stone-200 text-sm font-normal px-2.5 cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          aria-label="Размер стола"
+        >
+          {SIZES.map((n) => (
+            <option key={n} value={n}>{n}-max</option>
+          ))}
+        </select>
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">
         {positions.map((p) => (
           <Button
             key={p}
             size="sm"
             variant={effectivePos === p ? 'default' : 'outline'}
             onClick={() => changePos(p)}
-            className={effectivePos === p ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700'}
+            className={cn('shrink-0', effectivePos === p ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700')}
           >
             {p}
           </Button>
@@ -112,7 +112,7 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           size="sm"
           variant={mode === 'open' ? 'default' : 'outline'}
           onClick={() => setMode('open')}
-          className={mode === 'open' ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200'}
+          className={cn('shrink-0', mode === 'open' ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200')}
         >
           Открытие
         </Button>
@@ -122,24 +122,24 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           onClick={() => setMode('vsRaise')}
           disabled={!vsRaiseAvailable}
           title={vsRaiseAvailable ? undefined : 'Эта позиция действует первой — против рейза не играет'}
-          className={mode === 'vsRaise'
+          className={cn('shrink-0', mode === 'vsRaise'
             ? 'bg-emerald-600 text-white hover:bg-emerald-500'
-            : 'border-stone-600 bg-stone-800/60 text-stone-200 disabled:opacity-40 disabled:cursor-not-allowed'}
+            : 'border-stone-600 bg-stone-800/60 text-stone-200 disabled:opacity-40 disabled:cursor-not-allowed')}
         >
           Против рейза
         </Button>
       </div>
 
       {mode === 'vsRaise' && raiserOptions.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 items-center">
-          <span className="text-xs text-stone-400 mr-1">Кто рейзил:</span>
+        <div className="flex flex-nowrap gap-1.5 items-center overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">
+          <span className="text-xs text-stone-400 shrink-0 mr-1">Кто рейзил:</span>
           {raiserOptions.map((r) => (
             <Button
               key={r}
               size="sm"
               variant={effectiveRaiser === r ? 'default' : 'outline'}
               onClick={() => setRaiser(r)}
-              className={effectiveRaiser === r ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700'}
+              className={cn('shrink-0', effectiveRaiser === r ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200 hover:bg-stone-700')}
             >
               {r}
             </Button>
@@ -159,8 +159,8 @@ export function RangesView({ onBack }: { onBack: () => void }) {
             </h2>
             <p className="text-xs text-stone-400">{pctLabel}</p>
           </div>
-          <RangeGrid getAction={getAction} />
           <RangeLegend />
+          <RangeGrid getAction={getAction} />
           <p className="text-xs text-stone-500">
             Чарты упрощены для обучения: для каждого размера стола задана своя ширина открытия; диапазон защиты
             зависит от позиции рейзера — против поздних открытий (CO/BTN/SB) коллы в 1,4–2,4 раза шире, чем против UTG.

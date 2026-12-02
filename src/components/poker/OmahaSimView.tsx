@@ -351,7 +351,7 @@ export function OmahaSimView({ variant, onBack, onOpenGto }: { variant: DoubleVa
                 </span>
               )
             })}
-            <span className="text-[10px] text-stone-500 ml-1">доски открываются синхронно</span>
+            <span className="text-[11px] text-stone-500 ml-1">доски открываются синхронно</span>
           </div>
         )}
 

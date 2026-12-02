@@ -239,21 +239,23 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
     >
       <ScenarioCard>
         {/* Выбор игры */}
-        <div className="flex flex-wrap items-center gap-2 text-sm text-stone-300">
-          <span className="text-xs text-stone-400 w-28 shrink-0">Игра:</span>
-          {GAMES.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => changeGame(g)}
-              className={cn(
-                'px-3 h-8 rounded-md text-sm font-normal transition',
-                game === g ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
-              )}
-            >
-              {GAME_NAMES_RU[g]}
-            </button>
-          ))}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+          <span className="text-xs text-stone-400 sm:w-28 shrink-0">Игра:</span>
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">
+            {GAMES.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => changeGame(g)}
+                className={cn(
+                  'px-3 h-8 rounded-sm text-sm font-normal transition shrink-0',
+                  game === g ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
+                )}
+              >
+                {GAME_NAMES_RU[g]}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Слоты */}
@@ -269,7 +271,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
         </div>
 
         {/* Количество оппонентов */}
-        <div className="flex flex-wrap items-center gap-2 text-sm text-stone-300">
+        <div className="flex flex-nowrap items-center gap-2 text-sm text-stone-300 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">
           <span className="text-xs text-stone-400 w-28 shrink-0">Оппонентов:</span>
           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
             <button
@@ -289,14 +291,14 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
                 }
               }}
               className={cn(
-                'w-8 h-8 rounded-md text-sm font-normal transition',
+                'w-8 h-8 rounded-sm text-sm font-normal transition shrink-0',
                 opponents === n ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
               )}
             >
               {n}
             </button>
           ))}
-          <span className="text-xs text-stone-500">(полный стол 9-max)</span>
+          <span className="text-xs text-stone-500 shrink-0">(полный стол 9-max)</span>
         </div>
 
         {/* Диапазоны оппонентов */}
@@ -327,7 +329,7 @@ export function CalculatorView({ onBack }: { onBack: () => void }) {
         )}
 
         {/* Раскладка колоды */}
-        <div className="flex flex-col gap-1 overflow-x-auto">
+        <div className="flex flex-col gap-1 overflow-x-auto no-scrollbar">
           {SUITS_VIEW.map((s) => (
             <div key={s} className="flex gap-1">
               {RANK_CHARS.map((rc, ri) => {
@@ -495,7 +497,7 @@ function SlotRow({
             )}
             aria-label={cards[id] ? 'Очистить слот' : 'Выбрать слот'}
           >
-            <PlayingCard card={cards[id] ?? null} size="md" faceDown={!cards[id]} />
+            <PlayingCard card={cards[id] ?? null} size="md" empty={!cards[id]} />
           </button>
         ))}
       </div>

@@ -68,6 +68,15 @@ interface DayCellInfo {
   isFuture: boolean
 }
 
+interface YearCell {
+  key: string
+  d: number
+  m: number
+  y: number
+  attempts: number
+  future: boolean
+}
+
 export function CalendarView({ onBack }: { onBack: () => void }) {
   const dayLog = useStats((s) => s.dayLog ?? {})
   const streak = useStats((s) => s.streak)
@@ -127,6 +136,54 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
 
   const hasAnyData = Object.values(dayLog).some((e) => dayEntryTotals(e).attempts > 0)
 
+  // ——— Годовая тепловая карта (53 недели, как на GitHub): столбцы — недели, строки — дни ———
+  const year = useMemo(() => {
+    const now = new Date()
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    const dow = (today.getDay() + 6) % 7 // 0 = понедельник
+    const end = new Date(today)
+    end.setDate(today.getDate() + (6 - dow)) // воскресенье текущей недели
+    const start = new Date(end)
+    start.setDate(end.getDate() - 52 * 7) // 53 столбца-недели
+    const mk = (dt: Date): YearCell => {
+      const key = keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate())
+      const entry = dayLog[key]
+      return {
+        key,
+        d: dt.getDate(),
+        m: dt.getMonth(),
+        y: dt.getFullYear(),
+        attempts: entry ? dayEntryTotals(entry).attempts : 0,
+        future: dt.getTime() > today.getTime(),
+      }
+    }
+    const weeks: Array<{ label: string | null; cells: YearCell[] }> = []
+    let prevMonth = -1
+    let total = 0
+    for (let w = 0; w < 53; w++) {
+      const cells: YearCell[] = []
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(start)
+        dt.setDate(start.getDate() + w * 7 + i)
+        const c = mk(dt)
+        if (!c.future) total += c.attempts
+        cells.push(c)
+      }
+      const monday = new Date(start)
+      monday.setDate(start.getDate() + w * 7)
+      const label = monday.getMonth() !== prevMonth ? MONTHS_RU[monday.getMonth()] : null
+      prevMonth = monday.getMonth()
+      weeks.push({ label, cells })
+    }
+    return { weeks, total }
+  }, [dayLog])
+
+  function pickYearDay(c: YearCell) {
+    if (c.future) return
+    setCursor({ y: c.y, m: c.m })
+    setSelected(c.key)
+  }
+
   // детали выбранного дня
   const sel = parseKey(selected)
   const selEntry = dayLog[selected]
@@ -145,7 +202,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
         <Button variant="ghost" size="sm" onClick={onBack} className="text-stone-300 hover:text-white hover:bg-stone-800/60">
           <ArrowLeft className="w-4 h-4" /> Меню
         </Button>
-        <span className="flex items-center gap-1 text-xs text-orange-400">
+        <span className="flex items-center gap-1 text-xs text-gold">
           <Flame className="w-3.5 h-3.5" />
           Серия: {shownStreak} дн. · рекорд: {bestStreak} дн.
         </span>
@@ -155,6 +212,50 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
         <h1 className="text-2xl sm:text-3xl font-light text-stone-50">Календарь занятий</h1>
         <p className="text-sm text-stone-400">Статистика прохождения упражнений по дням: нажмите на день, чтобы увидеть подробности</p>
       </div>
+
+      {/* Годовая тепловая карта */}
+      <Card className="border-stone-800 bg-stone-900/50">
+        <CardContent className="p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-normal text-stone-100">Активность за год</h2>
+            <span className="text-xs text-stone-500">{year.total.toLocaleString('ru-RU')} ответов за 12 месяцев</span>
+          </div>
+          <div className="overflow-x-auto no-scrollbar pb-1">
+            <div className="flex flex-col gap-1 min-w-max">
+              {/* подписи месяцев над столбцами-недельками */}
+              <div className="flex gap-[3px] text-[11px] text-stone-500 leading-none">
+                {year.weeks.map((w, i) => (
+                  <span key={`l${i}`} className="w-[11px] shrink-0 whitespace-nowrap">{w.label ?? ''}</span>
+                ))}
+              </div>
+              <div className="flex gap-[3px]">
+                {year.weeks.map((w, wi) => (
+                  <div key={`w${wi}`} className="flex flex-col gap-[3px]">
+                    {w.cells.map((c) => (
+                      <button
+                        key={c.key}
+                        type="button"
+                        onClick={() => pickYearDay(c)}
+                        disabled={c.future}
+                        className={cn(
+                          'w-[11px] h-[11px] rounded-[3px] border shrink-0',
+                          c.future ? 'opacity-0 pointer-events-none' : intensityClass(c.attempts),
+                          !c.future && c.attempts > 0 && 'hover:ring-1 hover:ring-emerald-400/60',
+                          !c.future && c.key === today && 'ring-1 ring-emerald-400/80',
+                          !c.future && c.key === selected && 'ring-1 ring-gold',
+                        )}
+                        title={`${c.d} ${MONTHS_RU[c.m].toLowerCase()} ${c.y}: ${c.attempts === 0 ? 'нет занятий' : `${c.attempts} ответов`}`}
+                        aria-label={`${c.d} ${MONTHS_RU[c.m].toLowerCase()}: ${c.attempts === 0 ? 'нет занятий' : `${c.attempts} ответов`}`}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="text-[11px] text-stone-500">Нажмите на день, чтобы открыть его детали в календаре месяца ниже</p>
+        </CardContent>
+      </Card>
 
       {!hasAnyData && (
         <Card className="border-stone-800 bg-stone-900/50">
@@ -198,7 +299,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
 
           <div className="grid grid-cols-7 gap-1">
             {WEEKDAYS_RU.map((w) => (
-              <div key={w} className="text-center text-[10px] text-stone-500 pb-1">{w}</div>
+              <div key={w} className="text-center text-[11px] text-stone-500 pb-1">{w}</div>
             ))}
             {cells.map((c, i) =>
               c.d < 0 ? (
@@ -225,7 +326,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
           </div>
 
           {/* Легенда */}
-          <div className="flex items-center justify-end gap-1.5 text-[10px] text-stone-500">
+          <div className="flex items-center justify-end gap-1.5 text-[11px] text-stone-500">
             <span>меньше</span>
             {[0, 5, 15, 30].map((n) => (
               <span key={n} className={cn('w-3.5 h-3.5 rounded-sm border', intensityClass(n))} />
@@ -277,7 +378,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-normal text-stone-100">{formatDateRu(sel)}</h2>
             {selected === today && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400">сегодня</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400">сегодня</span>
             )}
           </div>
 

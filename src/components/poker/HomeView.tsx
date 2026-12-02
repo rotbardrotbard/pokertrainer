@@ -193,7 +193,8 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
           <span className="text-stone-500 text-lg font-normal">vs</span>
           <CardRow cards={demoBoard} size="sm" className="opacity-80" />
         </div>
-        <h1 className="text-4xl sm:text-5xl font-light text-stone-50 tracking-tight">
+        <h1 className="text-4xl sm:text-5xl font-light text-stone-50 tracking-tight flex items-center justify-center gap-3">
+          <Spade className="w-8 h-8 sm:w-10 sm:h-10 text-gold" fill="currentColor" strokeWidth={1} aria-hidden="true" />
           Suited
         </h1>
         <p className="text-sm text-stone-400 max-w-md">
@@ -202,7 +203,7 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
           <span className="flex items-center gap-1.5 text-stone-200">
-            <Flame className="w-4 h-4" />
+            <Flame className="w-4 h-4 text-gold" />
             Серия: {shownStreak} дн.{bestStreak > shownStreak ? ` (рекорд ${bestStreak})` : ''}
           </span>
           <span className="flex items-center gap-1.5 text-stone-300">
@@ -250,17 +251,17 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
           className="w-full max-w-md"
           aria-label="Открыть достижения"
         >
-          <div className="flex items-center gap-2.5 rounded-lg border border-stone-800 bg-stone-900/50 px-3 py-2.5 hover:border-emerald-500/40 transition text-left">
-            <Medal className="w-4 h-4 text-emerald-500 shrink-0" />
+          <div className="flex items-center gap-2.5 rounded-lg border border-stone-800 bg-stone-900/50 px-3 py-2.5 hover:border-gold/50 transition text-left">
+            <Medal className="w-4 h-4 text-gold shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-stone-200">Уровень: {lvl.name} · {xp} XP</span>
+                <span className="text-stone-200">Уровень: {lvl.name} · <span className="text-gold">{xp} XP</span></span>
                 {lvl.next
                   ? <span className="text-stone-500">до «{lvl.next.name}» {lvl.next.xp - xp} XP</span>
-                  : <span className="text-emerald-400">максимальный уровень</span>}
+                  : <span className="text-gold">максимальный уровень</span>}
               </div>
               <div className="h-1.5 rounded-full bg-stone-800 overflow-hidden mt-1.5">
-                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
+                <div className="h-full rounded-full bg-gold" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
               </div>
             </div>
           </div>
@@ -287,14 +288,17 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
               className={cn('text-left', isDonate && 'col-span-2')}
             >
               <Card className={cn(
-                'h-full transition-all hover:border-emerald-500/40',
+                'h-full transition-all',
                 isDonate
-                  ? 'border-emerald-900/60 bg-gradient-to-br from-emerald-950/50 to-neutral-900/85 hover:from-emerald-900/40'
-                  : 'border-stone-800 bg-gradient-to-br from-neutral-800/70 to-neutral-900/85 hover:from-neutral-700/75 hover:to-neutral-800/95',
+                  ? 'border-gold/40 bg-gradient-to-br from-gold/10 to-neutral-900/85 hover:from-gold/20 hover:border-gold/60'
+                  : 'border-stone-800 bg-gradient-to-br from-neutral-800/70 to-neutral-900/85 hover:from-neutral-700/75 hover:to-neutral-800/95 hover:border-emerald-500/40',
               )}>
                 <CardContent className={cn('p-4 flex gap-3 items-start', isDonate && 'items-center')}>
-                  <div className="mt-0.5 w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5 text-emerald-400" />
+                  <div className={cn(
+                    'mt-0.5 w-10 h-10 rounded-lg border flex items-center justify-center shrink-0',
+                    isDonate ? 'bg-gold/15 border-gold/40' : 'bg-emerald-500/15 border-emerald-500/30',
+                  )}>
+                    <Icon className={cn('w-5 h-5', isDonate ? 'text-gold' : 'text-emerald-400')} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">

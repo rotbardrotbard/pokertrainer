@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils'
 interface PlayingCardProps {
   card?: Card | null
   faceDown?: boolean
+  /** Пустой слот вместо закрытой карты (пунктирная заглушка) */
+  empty?: boolean
   size?: 'xs' | 'sm' | 'md' | 'lg'
   highlighted?: boolean
   dimmed?: boolean
@@ -28,7 +30,21 @@ const suitSizes = {
   lg: 'text-3xl',
 }
 
-export function PlayingCard({ card, faceDown, size = 'md', highlighted, dimmed, className }: PlayingCardProps) {
+export function PlayingCard({ card, faceDown, empty, size = 'md', highlighted, dimmed, className }: PlayingCardProps) {
+  if (empty && !card) {
+    return (
+      <div
+        className={cn(
+          sizeClasses[size],
+          'border border-dashed border-neutral-600/70 bg-transparent text-stone-500 flex items-center justify-center select-none',
+          className,
+        )}
+        aria-label="Пустой слот — выберите карту"
+      >
+        <span className="text-xl leading-none opacity-60">+</span>
+      </div>
+    )
+  }
   if (faceDown || !card) {
     return (
       <div

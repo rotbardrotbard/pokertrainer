@@ -53,7 +53,7 @@ export function AchievementsView({ onBack }: { onBack: () => void }) {
         <Button variant="ghost" size="sm" onClick={onBack} className="text-stone-300 hover:text-white hover:bg-stone-800/60">
           <ArrowLeft className="w-4 h-4" /> Меню
         </Button>
-        <span className="flex items-center gap-1 text-xs text-emerald-400">
+        <span className="flex items-center gap-1 text-gold">
           <Medal className="w-3.5 h-3.5" />
           {xp} XP
         </span>
@@ -65,19 +65,19 @@ export function AchievementsView({ onBack }: { onBack: () => void }) {
       </div>
 
       {/* Уровень */}
-      <Card className="border-emerald-600/40 bg-gradient-to-b from-emerald-950/40 to-neutral-900/80">
+      <Card className="border-gold/40 bg-gradient-to-b from-gold/10 to-neutral-900/80">
         <CardContent className="p-5 sm:p-6 flex flex-col items-center gap-3 text-center">
-          <div className="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
-            <Medal className="w-7 h-7 text-emerald-400" />
+          <div className="w-14 h-14 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center">
+            <Medal className="w-7 h-7 text-gold" />
           </div>
           <div>
             <p className="text-xs text-stone-400">Текущий уровень · уровень {lvl.index + 1} из {LEVELS.length}</p>
-            <h2 className="text-2xl sm:text-3xl font-normal text-emerald-400">{lvl.name}</h2>
+            <h2 className="text-2xl sm:text-3xl font-normal text-gold">{lvl.name}</h2>
             <p className="text-sm text-stone-300 mt-1">{xp} XP</p>
           </div>
           <div className="w-full max-w-md flex flex-col gap-1.5 mt-1">
             <div className="h-2.5 rounded-full bg-stone-800 overflow-hidden">
-              <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
             </div>
             <p className="text-xs text-stone-400">
               {lvl.next
@@ -92,7 +92,7 @@ export function AchievementsView({ onBack }: { onBack: () => void }) {
       <Card className="border-stone-800 bg-stone-900/50">
         <CardContent className="p-4 flex flex-col gap-2">
           <h2 className="text-sm font-normal text-stone-200 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-emerald-500" />
+            <Zap className="w-4 h-4 text-gold" />
             Как зарабатывать XP
           </h2>
           <ul className="text-xs text-stone-400 flex flex-col gap-1.5 list-disc pl-4">
@@ -104,7 +104,7 @@ export function AchievementsView({ onBack }: { onBack: () => void }) {
       {/* Бейджи */}
       <div className="flex flex-col gap-3">
         <h2 className="text-sm font-normal text-stone-200 flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-emerald-500" />
+          <Trophy className="w-4 h-4 text-gold" />
           Бейджи · открыто {earnedCount} из {badges.length}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -115,17 +115,17 @@ export function AchievementsView({ onBack }: { onBack: () => void }) {
                 key={b.id}
                 className={cn(
                   'h-full transition',
-                  b.earned ? 'border-emerald-600/40 bg-emerald-950/25' : 'border-stone-800 bg-stone-900/50',
+                  b.earned ? 'border-gold/40 bg-gold/10' : 'border-stone-800 bg-stone-900/50',
                 )}
               >
                 <CardContent className={cn('p-3.5 flex flex-col gap-1.5 h-full', !b.earned && 'opacity-60')}>
                   <div className="flex items-center justify-between">
                     <div className={cn(
                       'w-9 h-9 rounded-lg border flex items-center justify-center',
-                      b.earned ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-stone-800 border-stone-700',
+                      b.earned ? 'bg-gold/15 border-gold/40' : 'bg-stone-800 border-stone-700',
                     )}>
                       {b.earned
-                        ? <Icon className="w-4.5 h-4.5 text-emerald-400" />
+                        ? <Icon className="w-4.5 h-4.5 text-gold" />
                         : <Lock className="w-4 h-4 text-stone-500" />}
                     </div>
                   </div>

@@ -39,14 +39,14 @@ export function TrainerShell({ title, subtitle, trainerId, onBack, children }: T
           <div className="flex items-center gap-3 text-xs">
             <span className="flex items-center gap-1 text-emerald-400">
               <Target className="w-3.5 h-3.5" />
-              Сессия: {session === null ? '—' : `${session}%`}
+              Сессия: {session === null ? 'новая' : `${session}%`}
             </span>
             <span className="flex items-center gap-1 text-stone-400">
               <Flame className="w-3.5 h-3.5" />
               Всего: {lifetime === null ? '—' : `${lifetime}%`} ({stats ? stats.attempts : 0})
             </span>
             {stats !== null && stats.hints > 0 && (
-              <span className="flex items-center gap-1 text-stone-400">
+              <span className="flex items-center gap-1 text-warn">
                 <Lightbulb className="w-3.5 h-3.5" />
                 Подсказки: {stats.hints}
               </span>
@@ -94,7 +94,9 @@ export function Feedback({ correct, headline, explanation, detail, onNext, nextL
           </ul>
         )}
         {secondary ? (
-          <div className="flex flex-col sm:flex-row gap-2 mt-1">
+          <div
+            className="sticky bottom-0 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-background via-background/90 to-transparent rounded-b-lg flex flex-col sm:flex-row gap-2 mt-1"
+          >
             <Button onClick={onNext} className="bg-emerald-600 text-white hover:bg-emerald-500 flex-1">
               <RotateCcw className="w-4 h-4" /> {nextLabel}
             </Button>
@@ -107,19 +109,23 @@ export function Feedback({ correct, headline, explanation, detail, onNext, nextL
             </Button>
           </div>
         ) : (
-          <Button onClick={onNext} className="bg-emerald-600 text-white hover:bg-emerald-500 mt-1">
-            <RotateCcw className="w-4 h-4" /> {nextLabel}
-          </Button>
+          <div
+            className="sticky bottom-0 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-background via-background/90 to-transparent rounded-b-lg mt-1"
+          >
+            <Button onClick={onNext} className="bg-emerald-600 text-white hover:bg-emerald-500 w-full sm:w-auto">
+              <RotateCcw className="w-4 h-4" /> {nextLabel}
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>
   )
 }
 
-/** Карточка-сценарий вопроса */
+/** Карточка-сценарий вопроса: паддинги 16px мобила / 24px десктоп */
 export function ScenarioCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <Card className={cn('border-stone-800 bg-gradient-to-b from-neutral-800/80 to-neutral-900/90 shadow-lg shadow-black/30', className)}>
+    <Card className={cn('border-border bg-gradient-to-b from-card-soft/70 to-card/95 shadow-lg shadow-black/30 py-0 gap-0', className)}>
       <CardContent className="p-4 sm:p-6 flex flex-col gap-4">{children}</CardContent>
     </Card>
   )

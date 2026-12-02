@@ -54,13 +54,13 @@ const FACING_OPTIONS: Array<{ pct: number; label: string }> = [
 
 const ACTION_STYLES: Record<'raise' | 'call' | 'fold', string> = {
   raise: 'bg-emerald-500/90 text-stone-950',
-  call: 'bg-sky-700/90 text-stone-50',
+  call: 'bg-call/90 text-stone-50',
   fold: 'bg-stone-800/70 text-stone-500',
 }
 
 const TIER_DOT: Record<'bet' | 'call' | 'fold', string> = {
   bet: 'bg-emerald-500',
-  call: 'bg-sky-500',
+  call: 'bg-call',
   fold: 'bg-red-500',
 }
 
@@ -68,7 +68,7 @@ const MIX_CHIP: Record<string, string> = {
   bet: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
   raise: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
   check: 'bg-stone-700/60 text-stone-200 border border-stone-600',
-  call: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+  call: 'bg-call/15 text-sky-300 border border-call/30',
   fold: 'bg-stone-800 text-stone-400 border border-stone-700',
 }
 
@@ -199,13 +199,18 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
           ))}
         </SelectorRow>
 
-        {/* Стол */}
+        {/* Стол: компактный дропдаун вместо 8 кнопок */}
         <SelectorRow label="Стол">
-          {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-            <button key={n} type="button" onClick={() => changePlayers(n)} className={cn(btnCls(players === n), 'w-12')}>
-              {n} игр.
-            </button>
-          ))}
+          <select
+            value={players}
+            onChange={(e) => changePlayers(Number(e.target.value))}
+            className="h-8 rounded-sm bg-stone-800 border border-stone-700 text-stone-200 text-sm font-normal px-2.5 cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500 shrink-0"
+            aria-label="Размер стола"
+          >
+            {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+              <option key={n} value={n}>{n} игрок{n === 1 ? '' : n < 5 ? 'а' : 'ов'}</option>
+            ))}
+          </select>
         </SelectorRow>
 
         {/* Позиция */}
@@ -368,7 +373,7 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
 
 function btnCls(active: boolean): string {
   return cn(
-    'px-3 h-8 rounded-md text-xs sm:text-sm font-normal transition',
+    'px-3 h-8 rounded-sm text-xs sm:text-sm font-normal transition shrink-0',
     active ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700',
   )
 }
@@ -377,7 +382,7 @@ function SelectorRow({ label, children }: { label: string; children: ReactNode }
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
       <span className="text-xs text-stone-400 sm:w-32 shrink-0">{label}:</span>
-      <div className="flex flex-wrap gap-1.5 items-center">{children}</div>
+      <div className="flex flex-nowrap gap-1.5 items-center overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">{children}</div>
     </div>
   )
 }
@@ -486,8 +491,8 @@ function PreflopHoldem({
             </div>
           </div>
         )}
-        <RangeGrid getAction={(cls) => holdemAction(cls, chart)} getFreq={(cls) => chart.freq.get(cls)} />
         <LegendHoldem situation={situation} />
+        <RangeGrid getAction={(cls) => holdemAction(cls, chart)} getFreq={(cls) => chart.freq.get(cls)} />
         <p className="text-xs text-stone-400">
           {situation === 'open'
             ? `Открытие с ${pos} за столом ${players}-max — отдельный чарт под этот размер стола.`
@@ -507,7 +512,7 @@ function LegendHoldem({ situation }: { situation: 'open' | 'vsraise' }) {
       </span>
       {situation === 'vsraise' && (
         <span className="flex items-center gap-1.5">
-          <span className="w-3.5 h-3.5 rounded-sm bg-sky-700/90 inline-block" /> Колл
+          <span className="w-3.5 h-3.5 rounded-sm bg-call/90 inline-block" /> Колл
         </span>
       )}
       <span className="flex items-center gap-1.5">

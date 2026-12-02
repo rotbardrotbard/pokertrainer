@@ -231,15 +231,15 @@ export function LiveGameView({ onBack }: { onBack: () => void }) {
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-lg bg-stone-800/60 py-2">
                 <p className="text-lg text-stone-100">{stats.hands}</p>
-                <p className="text-[10px] text-stone-500">раздач</p>
+                <p className="text-[11px] text-stone-500">раздач</p>
               </div>
               <div className="rounded-lg bg-stone-800/60 py-2">
                 <p className="text-lg text-stone-100">{stats.decisions}</p>
-                <p className="text-[10px] text-stone-500">решений</p>
+                <p className="text-[11px] text-stone-500">решений</p>
               </div>
               <div className="rounded-lg bg-stone-800/60 py-2">
                 <p className="text-lg text-emerald-400">{accuracy(stats.correct, stats.decisions)}</p>
-                <p className="text-[10px] text-stone-500">верных</p>
+                <p className="text-[11px] text-stone-500">верных</p>
               </div>
             </div>
             <p className="text-[11px] text-stone-500">
@@ -393,7 +393,7 @@ function Seat({ seat, slot, isButton }: { seat: SeatView; slot: SeatSlot; isButt
             ? 'border-stone-800 bg-stone-900/70 opacity-45'
             : 'border-stone-700 bg-neutral-800/90',
       )}>
-        <p className={cn('text-[10px] leading-tight whitespace-nowrap', hero ? 'text-emerald-300' : 'text-stone-300')}>
+        <p className={cn('text-[11px] leading-tight whitespace-nowrap', hero ? 'text-emerald-300' : 'text-stone-300')}>
           {seat.name}{isButton && <span className="ml-1 inline-flex w-4 h-4 rounded-full bg-stone-200 text-stone-900 text-[9px] items-center justify-center font-bold align-middle">D</span>}
         </p>
         <p className="text-[9px] text-stone-500 leading-tight">{seat.stack} bb</p>
