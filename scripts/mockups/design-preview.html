@@ -77,46 +77,56 @@
     border:1px solid #B9962E; box-shadow:0 2px 12px rgba(212,175,55,.28);
   }
 
-  /* ===== ЭКРАН 1: Главная ===== */
-  .hero-band {
-    position:relative; height:148px; border-radius:14px; overflow:hidden;
-    border:1px solid rgba(212,175,55,.30);
+  /* ===== ЭКРАН 1: Главная (по прототипу) ===== */
+  .bgstreak { position:absolute; top:0; left:0; right:0; height:230px; pointer-events:none;
+    background:
+      linear-gradient(113deg, transparent 50%, rgba(212,175,55,.10) 64%, transparent 78%),
+      linear-gradient(100deg, transparent 60%, rgba(212,175,55,.06) 73%, transparent 86%); }
+  .brandrow { display:flex; align-items:center; gap:14px; margin-top:8px; position:relative; }
+  .appicon {
+    width:64px; height:64px; border-radius:18px; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg,#1B1E24,#0B0C0F);
+    border:1.5px solid rgba(212,175,55,.9);
+    box-shadow:0 0 0 3px rgba(212,175,55,.14), 0 6px 20px rgba(212,175,55,.20), inset 0 1px 0 rgba(255,255,255,.05);
   }
-  .hero-band img { width:100%; height:100%; object-fit:cover; display:block; }
-  .hero-band .glow {
-    position:absolute; inset:0;
-    background:linear-gradient(180deg,rgba(21,23,27,0) 40%,rgba(21,23,27,.55) 100%);
-  }
-  .brand { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; }
-  .brand h1 { font-family:'Cormorant',serif; font-weight:500; font-size:42px; letter-spacing:.5px; }
-  .sub { color:var(--t2); font-size:13px; text-align:center; max-width:330px; margin:8px auto 0; }
-  .statrow { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-top:14px; font-size:13px; }
-  .statrow span { display:inline-flex; align-items:center; gap:6px; }
+  .wordmark { display:block; }
+  .wordmark h1 { font-family:'Cormorant',serif; font-weight:500; font-size:42px; line-height:1; letter-spacing:.5px; }
+  .wordmark .pod { display:block; color:var(--gold); font-size:11px; font-weight:600; letter-spacing:3.5px; margin-top:5px; }
+  .slogan { font-family:'Cormorant',serif; font-size:21px; text-align:center; margin-top:18px; }
+  .sub { color:var(--t2); font-size:13px; text-align:center; max-width:330px; margin:6px auto 0; }
+  .statcards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; position:relative; }
+  .statcard { background:linear-gradient(145deg,#20242A,#16181D); border:1px solid var(--border); border-radius:12px;
+    padding:14px 14px 12px; display:flex; gap:10px; align-items:flex-start; }
+  .statcard .ic { color:var(--gold); width:24px; height:24px; flex:none; margin-top:13px; }
+  .statcard .lbl { display:block; font-size:12px; color:var(--t2); }
+  .statcard b { display:block; font-size:22px; font-weight:700; margin-top:2px; letter-spacing:.2px; }
+  .statcard .note { display:block; font-size:11px; color:var(--t3); margin-top:3px; }
   .lvl {
-    margin-top:14px; display:flex; gap:10px; align-items:center;
-    background:rgba(30,33,38,.6); border:1px solid var(--border);
-    border-radius:10px; padding:10px 12px;
+    margin-top:12px; display:flex; gap:12px; align-items:center; position:relative;
+    background:rgba(30,33,38,.6); border:1px solid rgba(212,175,55,.35);
+    border-radius:12px; padding:12px 14px;
   }
-  .lvl .bar { height:6px; border-radius:999px; background:#26292E; overflow:hidden; margin-top:6px; }
-  .lvl .bar i { display:block; height:100%; width:62%; border-radius:999px; background:linear-gradient(90deg,#B9962E,#E5C45F); }
-  .cats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:22px; }
-  .cat { background:linear-gradient(145deg,#26292E,#191B1F); border:1px solid var(--border); border-radius:12px; padding:14px; position:relative; }
+  .lvl .bar { height:6px; border-radius:999px; background:#26292E; overflow:hidden; margin-top:7px; }
+  .lvl .bar i { display:block; height:100%; width:78%; border-radius:999px; background:linear-gradient(90deg,#B9962E,#E5C45F); }
+  .cats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; position:relative; }
+  .cat { background:linear-gradient(145deg,#20242A,#16181D); border:1px solid var(--border); border-radius:14px; padding:14px; position:relative; }
   .cat .tile {
-    width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center;
-    background:var(--gold-dim); border:1px solid var(--gold-bd); margin-bottom:10px;
+    width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg,#23272E,#14161A); border:1px solid rgba(212,175,55,.45); margin-bottom:12px;
   }
   .cat .tile .ic { color:var(--gold); width:20px; height:20px; }
-  .cat h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:5px; }
-  .cat p { font-size:12px; color:var(--t2); margin-top:3px; line-height:1.4; }
-  .cat .cnt { font-size:11px; color:var(--t3); margin-top:8px; }
-  .cat.donate { grid-column:span 2; display:flex; align-items:center; gap:12px;
-    background:linear-gradient(145deg,rgba(212,175,55,.16),#191B1F); border-color:rgba(212,175,55,.45); }
-  .cat.donate .tile { margin-bottom:0; flex:none; }
-  .cat.donate h3 { margin-bottom:2px; }
-  .free { margin-top:16px; padding:14px; }
-  .free h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
-  .free p { font-size:12px; color:var(--t2); line-height:1.45; }
-  .foot { text-align:center; color:#57534E; font-size:12px; margin-top:16px; }
+  .cat h3 { font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .cat h3 .chev { color:var(--gold); width:16px; height:16px; flex:none; }
+  .cat p { font-size:12px; color:var(--t2); margin-top:5px; line-height:1.45; }
+  .cat .cnt { font-size:11px; color:var(--t3); margin-top:10px; }
+  .support { margin-top:16px; display:flex; align-items:center; justify-content:center; gap:9px; position:relative;
+    height:52px; border-radius:12px; border:1px solid rgba(212,175,55,.4);
+    background:linear-gradient(145deg,rgba(212,175,55,.13),rgba(22,24,29,.9));
+    color:var(--gold); font-size:15px; font-weight:600; }
+  .support .ic { color:var(--gold); width:20px; height:20px; }
+  .support .chev { position:absolute; right:14px; color:var(--gold); width:18px; height:18px; }
+  .foot { text-align:center; color:#57534E; font-size:12px; margin-top:16px; padding-top:12px; border-top:1px solid #23262B; line-height:1.5; }
 
   /* ===== ЭКРАН 2: Симулятор ===== */
   .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -219,18 +229,28 @@
   <h1 class="doc">Suited — редизайн: чёрное золото вместо зелёного</h1>
   <p class="doc">Единые акценты — фирменное золото #D4AF37 и серебро/титан. Зелёный и синий убраны полностью: рейз — золото, колл — серебро, фолд — тёмно-серый, «верно» — золотая галочка. Карты — 4-цветная колода: ♥ #92000A, ♠ чёрный, ♣ золотой, ♦ тёмно-серый. Брендовый символ — крести ♣.</p>
 
-  <!-- ================= 1. ГЛАВНАЯ ================= -->
-  <div class="lab"><b>1 · Главная</b> — hero-баннер: вариант C (эмблема с золотым крестом), бренд ♣, золотые иконки</div>
-  <div class="phone" id="shot-home"><div class="scr"><div class="pad">
-    <div class="hero-band"><img src="./hero-C2-club.png" alt=""><div class="glow"></div></div>
-    <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 64 64" fill="#D4AF37"><circle cx="32" cy="21" r="10"/><circle cx="22" cy="33.5" r="10"/><circle cx="42" cy="33.5" r="10"/><path d="M32 30c-1.8 9.5-5.6 15.6-10 18.5v2.5h20v-2.5c-4.4-2.9-8.2-9-10-18.5z"/></svg>
-      <h1>Suited</h1>
+  <!-- ================= 1. ГЛАВНАЯ (по прототипу) ================= -->
+  <div class="lab"><b>1 · Главная</b> — по прототипу: сквиркл-иконка + «POKER TRAINING», стат-карты, карточки со стрелками, «Поддержать Suited»</div>
+  <div class="phone" id="shot-home"><div class="scr"><div class="pad" style="position:relative">
+    <div class="bgstreak"></div>
+    <div class="brandrow">
+      <span class="appicon"><svg width="36" height="36" viewBox="0 0 64 64" fill="#D4AF37"><circle cx="32" cy="21" r="10"/><circle cx="22" cy="33.5" r="10"/><circle cx="42" cy="33.5" r="10"/><path d="M32 30c-1.8 9.5-5.6 15.6-10 18.5v2.5h20v-2.5c-4.4-2.9-8.2-9-10-18.5z"/></svg></span>
+      <span class="wordmark">
+        <h1>Suited</h1>
+        <span class="pod">POKER TRAINING</span>
+      </span>
     </div>
-    <p class="sub">Бесплатная тренировка покерных навыков: Texas Hold'em и Омаха — без регистрации и подписок.</p>
-    <div class="statrow">
-      <span><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Серия: 12 дн. (рекорд 21)</span>
-      <span><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Точность: 78% (512 ответов)</span>
+    <p class="slogan">Играй лучше. Думай глубже.</p>
+    <p class="sub">Тренировка покерных навыков: Texas Hold'em и Омаха.</p>
+    <div class="statcards">
+      <div class="statcard">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <div><span class="lbl">Серия занятий</span><b>12 дней</b><span class="note">Рекорд: 21 день</span></div>
+      </div>
+      <div class="statcard">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <div><span class="lbl">Точность ответов</span><b>78%</b><span class="note">512 ответов</span></div>
+      </div>
     </div>
     <div class="lvl">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" style="flex:none"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
@@ -243,21 +263,14 @@
       </div>
     </div>
     <div class="cats">
-      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg></div><h3>Симуляторы</h3><p>Полные раздачи с решениями: Холдем и Омахи — на одной и двух досках</p><div class="cnt">5 режимов</div></div>
-      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Тренажеры</h3><p>Математика, аутсы, EV и чтение комбинаций — короткие упражнения</p><div class="cnt">8 режимов</div></div>
-      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="4" height="4" x="9" y="9" rx="1"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></svg></div><h3>Калькулятор эквити</h3><p>Холдем и Омаха 3/4/5 карт: до 8 оппонентов и диапазоны</p></div>
-      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div><h3>Теория покера</h3><p>Правила, комбинации, оддсы, EV, блокеры, PLO и словарь терминов</p></div>
-      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div><h3>Диапазоны</h3><p>Чарты: что играть по позициям, а что сбрасывать</p><div class="cnt">2 режима</div></div>
-      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div><h3>Прогресс</h3><p>Календарь занятий, уровни XP и бейджи</p><div class="cnt">2 режима</div></div>
-      <div class="cat donate">
-        <div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
-        <div><h3>Помочь проекту</h3><p>Поддержать разработку донатом на Boosty — проект остаётся бесплатным</p></div>
-      </div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg></div><h3>Симуляторы<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></h3><p>Полные раздачи с решениями: Холдем и Омахи — на одной и двух досках</p><div class="cnt">5 режимов</div></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Тренажеры<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></h3><p>Математика: аутсы, EV и чтение комбинаций — короткие упражнения</p><div class="cnt">8 режимов</div></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg></div><h3>Калькулятор эквити<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></h3><p>Холдем и Омаха 3/4/5 карт: до 8 оппонентов и диапазоны</p></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div><h3>Теория покера<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></h3><p>Правила, комбинации, оддсы, EV, блокеры, PLO и словарь терминов</p></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div><h3>Диапазоны<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></h3><p>Чарты: что играть по позициям, а что сбрасывать</p><div class="cnt">2 режима</div></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></div><h3>Прогресс<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></h3><p>Календарь занятий, уровни XP и бейджи</p><div class="cnt">2 режима</div></div>
     </div>
-    <div class="cardw free">
-      <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Полностью бесплатно</h3>
-      <p>Все режимы открыты без ограничений, прогресс сохраняется в вашем браузере. Это образовательное приложение: нет ставок и реальных денег — только тренировка навыков.</p>
-    </div>
+    <div class="support"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Поддержать Suited<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div>
     <div class="foot">Играйте ответственно. Покер-навыки тренируются практикой.</div>
   </div></div></div>
 
@@ -382,9 +395,9 @@
   </div></div></div>
 
   <!-- ================= ФАВИКОН ================= -->
-  <div class="lab"><b>Фавикон и иконка</b> — символ «крести»: фавикон вкладки, PWA и иконка домашнего экрана</div>
+  <div class="lab"><b>Фавикон и иконка</b> — как иконка приложения в шапке: тёмный сквиркл, золотая кайма, крести ♣</div>
   <div class="phone" id="shot-icon"><div class="scr"><div class="pad">
-    <div class="ttl"><h1>Иконка приложения</h1><p>Золотой крести на фирменном тёмном фоне</p></div>
+    <div class="ttl"><h1>Иконка приложения</h1><p>Тёмный сквиркл с золотой каймой — как в шапке главного экрана</p></div>
     <div style="display:flex;align-items:flex-end;gap:14px;margin-top:18px">
       <span class="favi" data-s="128"></span>
       <span class="favi" data-s="64"></span>
@@ -439,10 +452,10 @@
   for (let i=0;i<5;i++) ch += '<div class="day empty"></div>';
   cal.innerHTML = ch;
 
-  // ---- фавикон: золотой крести на тёмном фоне ----
+  // ---- фавикон: тёмный сквиркл с золотой каймой и крестом (как иконка приложения) ----
   document.querySelectorAll('.favi').forEach(el=>{
     const s = el.dataset.s;
-    el.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 64 64" style="border-radius:${Math.max(3,Math.round(s*0.22))}px"><rect width="64" height="64" rx="14" fill="#15171B" stroke="#3A3F46"/><g fill="#D4AF37"><circle cx="32" cy="21" r="10"/><circle cx="22" cy="33.5" r="10"/><circle cx="42" cy="33.5" r="10"/><path d="M32 30c-1.8 9.5-5.6 15.6-10 18.5v2.5h20v-2.5c-4.4-2.9-8.2-9-10-18.5z"/></g></svg>`;
+    el.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 64 64" style="border-radius:${Math.max(3,Math.round(s*0.22))}px"><rect width="64" height="64" rx="15" fill="#0D0F12"/><rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="rgba(212,175,55,.35)" stroke-width="4"/><rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#D4AF37" stroke-width="1.6"/><g fill="#D4AF37"><circle cx="32" cy="22" r="9"/><circle cx="23.5" cy="33.5" r="9"/><circle cx="40.5" cy="33.5" r="9"/><path d="M32 30.5c-1.6 8.6-5 14.2-9 17v2.5h18V47.5c-4-2.8-7.4-8.4-9-17z"/></g></svg>`;
   });
   </script>
 </body>
