@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Suited — редизайн (чёрное золото)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --bg:#15171B; --card:#1E2126; --soft:#262A30; --border:#2C3036;
+    --t1:#F5F5F4; --t2:#A8A29E; --t3:#78716C;
+    --gold:#D4AF37; --call:#0284C7; --err:#DC2626; --warn:#F59E0B;
+    --gold-dim:rgba(212,175,55,.12); --gold-bd:rgba(212,175,55,.35);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#0B0C0E; color:var(--t1);
+    font-family:'Inter',system-ui,sans-serif; font-size:15px; line-height:1.5;
+    padding:36px 24px 80px; display:flex; flex-direction:column; align-items:center; gap:14px;
+  }
+  h1.doc { font-family:'Cormorant',serif; font-weight:500; font-size:30px; color:var(--t1); margin-bottom:2px; }
+  p.doc { color:var(--t2); font-size:13px; max-width:560px; text-align:center; margin-bottom:18px; }
+  .lab { color:var(--t2); font-size:13px; margin:22px 0 10px; align-self:flex-start; margin-left:calc(50% - 195px); }
+  .lab b { color:var(--gold); font-weight:600; }
+
+  .phone {
+    width:390px; background:var(--bg);
+    border:1px solid #3A3F46; border-radius:30px; overflow:hidden;
+    box-shadow:0 24px 70px rgba(0,0,0,.55);
+  }
+  .phone.tall { height:812px; }
+  .scr { height:100%; overflow-y:auto; overflow-x:hidden; position:relative; scrollbar-width:none; }
+  .scr::-webkit-scrollbar { display:none; }
+  .pad { padding:16px; }
+
+  .ic { width:18px; height:18px; }
+  .ic.s { width:14px; height:14px; }
+
+  /* ===== карты ===== */
+  .pc {
+    position:relative; border-radius:8px; flex:none;
+    background:linear-gradient(135deg,#FAFAF9,#D9D6D2);
+    border:1px solid #B3AFA9; box-shadow:0 2px 6px rgba(0,0,0,.45);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:#171A1E;
+  }
+  .pc.red { color:#C4362B; }
+  .pc .c1 { position:absolute; top:2px; left:4px; font-size:.6em; line-height:1; }
+  .pc .c2 { position:absolute; bottom:2px; right:4px; font-size:.6em; line-height:1; transform:rotate(180deg); }
+  .pc .su { line-height:1; }
+  .pc.md { width:46px; height:66px; font-size:15px; }
+  .pc.md .su { font-size:22px; }
+  .pc.sm { width:36px; height:52px; font-size:12px; }
+  .pc.sm .su { font-size:17px; }
+
+  /* ===== общие блоки ===== */
+  .cardw { background:var(--card); border:1px solid var(--border); border-radius:12px; }
+  .chip {
+    height:32px; padding:0 12px; border-radius:8px; border:1px solid var(--border);
+    background:var(--soft); color:var(--t2); font-size:12px;
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  }
+  .chip.sel { border-color:var(--gold-bd); background:var(--gold-dim); color:var(--t1); }
+  .btn-act {
+    flex:1; height:46px; border-radius:10px; font-weight:600; font-size:14px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .b-fold { background:#1E2126; border:1px solid var(--border); color:var(--t2); }
+  .b-call { background:var(--call); color:#fff; }
+  .b-raise {
+    background:linear-gradient(180deg,#E5C45F,#D4AF37); color:#15171B;
+    border:1px solid #B9962E; box-shadow:0 2px 12px rgba(212,175,55,.28);
+  }
+
+  /* ===== ЭКРАН 1: Главная ===== */
+  .hero-band {
+    position:relative; height:148px; border-radius:14px; overflow:hidden;
+    border:1px solid rgba(212,175,55,.30);
+  }
+  .hero-band img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hero-band .glow {
+    position:absolute; inset:0;
+    background:linear-gradient(180deg,rgba(21,23,27,0) 40%,rgba(21,23,27,.55) 100%);
+  }
+  .brand { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; }
+  .brand h1 { font-family:'Cormorant',serif; font-weight:500; font-size:42px; letter-spacing:.5px; }
+  .sub { color:var(--t2); font-size:13px; text-align:center; max-width:330px; margin:8px auto 0; }
+  .statrow { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-top:14px; font-size:13px; }
+  .statrow span { display:inline-flex; align-items:center; gap:6px; }
+  .lvl {
+    margin-top:14px; display:flex; gap:10px; align-items:center;
+    background:rgba(30,33,38,.6); border:1px solid var(--border);
+    border-radius:10px; padding:10px 12px;
+  }
+  .lvl .bar { height:6px; border-radius:999px; background:#26292E; overflow:hidden; margin-top:6px; }
+  .lvl .bar i { display:block; height:100%; width:62%; border-radius:999px; background:linear-gradient(90deg,#B9962E,#E5C45F); }
+  .cats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:22px; }
+  .cat { background:linear-gradient(145deg,#26292E,#191B1F); border:1px solid var(--border); border-radius:12px; padding:14px; position:relative; }
+  .cat .tile {
+    width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    background:var(--gold-dim); border:1px solid var(--gold-bd); margin-bottom:10px;
+  }
+  .cat .tile .ic { color:var(--gold); width:20px; height:20px; }
+  .cat h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:5px; }
+  .cat p { font-size:12px; color:var(--t2); margin-top:3px; line-height:1.4; }
+  .cat .cnt { font-size:11px; color:var(--t3); margin-top:8px; }
+  .cat.donate { grid-column:span 2; display:flex; align-items:center; gap:12px;
+    background:linear-gradient(145deg,rgba(212,175,55,.16),#191B1F); border-color:rgba(212,175,55,.45); }
+  .cat.donate .tile { margin-bottom:0; flex:none; }
+  .cat.donate h3 { margin-bottom:2px; }
+  .free { margin-top:16px; padding:14px; }
+  .free h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .free p { font-size:12px; color:var(--t2); line-height:1.45; }
+  .foot { text-align:center; color:#57534E; font-size:12px; margin-top:16px; }
+
+  /* ===== ЭКРАН 2: Симулятор ===== */
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .topbar .back { display:inline-flex; align-items:center; gap:6px; color:var(--t2); font-size:14px; }
+  .topbar .sess { display:flex; gap:12px; font-size:12px; }
+  .topbar .sess span { display:inline-flex; align-items:center; gap:4px; color:var(--t2); }
+  .topbar .sess .gold { color:var(--gold); }
+  .ttl h1 { font-family:'Cormorant',serif; font-size:26px; font-weight:500; margin-top:14px; }
+  .ttl p { color:var(--t2); font-size:13px; }
+  .scen { margin-top:14px; padding:16px; display:flex; flex-direction:column; gap:12px;
+    background:linear-gradient(180deg,rgba(38,42,48,.7),rgba(30,33,38,.95));
+    border:1px solid var(--border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+  .tags { display:flex; gap:8px; flex-wrap:wrap; }
+  .tag { font-size:11px; padding:4px 10px; border-radius:999px; border:1px solid var(--border); color:var(--t2); background:rgba(21,23,27,.5); }
+  .tag.g { border-color:var(--gold-bd); color:var(--gold); background:var(--gold-dim); }
+  .cardsline { display:flex; flex-direction:column; gap:8px; }
+  .cardsline .row { display:flex; align-items:center; gap:6px; }
+  .cardsline .cap { font-size:11px; color:var(--t3); width:64px; flex:none; }
+  .vsline { font-size:13px; color:var(--t2); }
+  .vsline b { color:var(--t1); font-weight:600; }
+  .q { font-size:15px; font-weight:600; margin-top:2px; }
+  .actions { display:flex; gap:8px; }
+  .fb { margin-top:14px; border:1px solid rgba(212,175,55,.55); background:rgba(212,175,55,.07);
+    border-radius:12px; padding:14px; }
+  .fb .head { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:600; color:var(--gold); margin-bottom:8px; }
+  .fb p { font-size:13px; color:#E7E5E4; }
+  .fb ul { margin:8px 0 0 16px; font-size:12px; color:var(--t2); display:flex; flex-direction:column; gap:3px; }
+  .fb .hint { color:var(--warn); font-size:12px; display:flex; align-items:center; gap:5px; margin-top:8px; }
+  .dock {
+    position:sticky; bottom:0; margin-top:14px; padding:12px 0 max(14px, env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(21,23,27,0),var(--bg) 45%);
+  }
+  .dock .btn-act { width:100%; }
+
+  /* ===== ЭКРАН 3: Диапазоны ===== */
+  .selrow { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+  .selrow::-webkit-scrollbar { display:none; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--t2); margin:12px 0 10px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .sw { width:14px; height:14px; border-radius:4px; flex:none; }
+  .gridwrap { overflow-x:auto; scrollbar-width:none; }
+  .gridwrap::-webkit-scrollbar { display:none; }
+  .grid13 { display:grid; grid-template-columns:repeat(13,34px); gap:1px; background:#0D0E10;
+    padding:1px; border-radius:8px; border:1px solid #0D0E10; width:max-content; }
+  .cell { width:34px; height:34px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:11px; line-height:1.1; font-weight:500; }
+  .cell .f { font-size:9px; opacity:.8; font-weight:600; }
+  .r { background:#D4AF37; color:#15171B; }
+  .o { background:#22252A; color:#6E6A65; }
+  .stickydet {
+    background:rgba(30,33,38,.97); border-top:1px solid var(--border);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .stickydet .in { border-left:3px solid var(--gold); padding-left:10px; font-size:12px; color:var(--t2); min-height:17px; }
+  .stickydet .in b { color:var(--t1); font-weight:600; }
+
+  /* ===== ЭКРАН 4: Календарь ===== */
+  .monrow { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+  .monrow .st { display:flex; gap:14px; font-size:12px; color:var(--t2); }
+  .monrow .st span { display:inline-flex; align-items:center; gap:5px; }
+  .cal { display:grid; grid-template-columns:repeat(7,46px); gap:5px; margin-top:14px; justify-content:center; }
+  .dow { text-align:center; font-size:11px; color:var(--t3); padding-bottom:2px; }
+  .day { width:46px; height:46px; border-radius:9px; border:1px solid var(--border); background:#1B1E23;
+    position:relative; font-size:11px; color:var(--t3); }
+  .day i { position:absolute; top:5px; left:6px; font-style:normal; }
+  .day.empty { background:transparent; border-color:transparent; }
+  .day.l0 { background:#1B1E23; }
+  .day.l1 { background:rgba(212,175,55,.16); color:var(--t2); }
+  .day.l2 { background:rgba(212,175,55,.34); color:var(--t1); }
+  .day.l3 { background:rgba(212,175,55,.58); color:#15171B; font-weight:600; }
+  .day.l4 { background:#D4AF37; color:#15171B; font-weight:600; }
+  .day.today { border:2px solid var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.18); }
+  .day.future { background:transparent; border-style:dashed; }
+  .scale { display:flex; align-items:center; gap:5px; justify-content:flex-end; margin-top:12px; font-size:11px; color:var(--t3); }
+  .scale .sw { width:12px; height:12px; }
+
+  /* ===== Вариант D: CSS-хиро ===== */
+  .heroD {
+    position:relative; height:148px; border-radius:14px; overflow:hidden;
+    border:1px solid rgba(212,175,55,.30);
+    background:radial-gradient(120% 160% at 50% 115%, rgba(212,175,55,.22), rgba(21,23,27,0) 55%),
+               linear-gradient(160deg,#1B1E23,#101216 60%,#171a1f);
+  }
+  .fan { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); display:flex; }
+  .fan .pc { margin:0 -8px; box-shadow:0 4px 14px rgba(0,0,0,.5), 0 0 0 1px rgba(212,175,55,.4); border-color:rgba(212,175,55,.45); }
+  .fan .pc:nth-child(1) { transform:rotate(-22deg) translateY(10px); }
+  .fan .pc:nth-child(2) { transform:rotate(-11deg) translateY(3px); }
+  .fan .pc:nth-child(3) { transform:rotate(0deg) translateY(-2px); }
+  .fan .pc:nth-child(4) { transform:rotate(11deg) translateY(3px); }
+  .fan .pc:nth-child(5) { transform:rotate(22deg) translateY(10px); }
+  .heroD .cap { position:absolute; left:14px; bottom:10px; font-size:10px; color:rgba(212,175,55,.75); letter-spacing:1.5px; text-transform:uppercase; }
+</style>
+</head>
+<body>
+  <h1 class="doc">Suited — редизайн: чёрное золото вместо зелёного</h1>
+  <p class="doc">Единый акцент — фирменное золото #D4AF37. Зелёный убран полностью: рейз в чартах и кнопки — золото, колл — синий, фолд — тёмно-серый, «верно» — золотая галочка. Ниже — четыре основных экрана (мобильные 390px, макеты).</p>
+
+  <!-- ================= 1. ГЛАВНАЯ ================= -->
+  <div class="lab"><b>1 · Главная</b> — hero-баннер (вариант A «стол»), золотые иконки, уровень и серия</div>
+  <div class="phone" id="shot-home"><div class="scr"><div class="pad">
+    <div class="hero-band"><img src="./hero-A-table.png" alt=""><div class="glow"></div></div>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="#D4AF37"><path d="M12 2C10.5 5.5 6 8.7 6 12.8 6 15.5 8 17.5 10.4 17.9c-.8 1.3-1.9 2.3-3.4 2.9v1.2h10v-1.2c-1.5-.6-2.6-1.6-3.4-2.9C16 17.5 18 15.5 18 12.8 18 8.7 13.5 5.5 12 2Z"/></svg>
+      <h1>Suited</h1>
+    </div>
+    <p class="sub">Бесплатная тренировка покерных навыков: Texas Hold'em и Омаха — без регистрации и подписок.</p>
+    <div class="statrow">
+      <span><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Серия: 12 дн. (рекорд 21)</span>
+      <span><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Точность: 78% (512 ответов)</span>
+    </div>
+    <div class="lvl">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" style="flex:none"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <div style="flex:1">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:12px;">
+          <span>Уровень 14 · <b style="color:#D4AF37;font-weight:600;white-space:nowrap">2 340 XP</b></span>
+          <span style="color:var(--t3); white-space:nowrap">660 XP до «Легенда»</span>
+        </div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
+    <div class="cats">
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg></div><h3>Симуляторы</h3><p>Полные раздачи с решениями: Холдем и Омахи — на одной и двух досках</p><div class="cnt">5 режимов</div></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Тренажеры</h3><p>Математика, аутсы, EV и чтение комбинаций — короткие упражнения</p><div class="cnt">8 режимов</div></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="4" height="4" x="9" y="9" rx="1"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></svg></div><h3>Калькулятор эквити</h3><p>Холдем и Омаха 3/4/5 карт: до 8 оппонентов и диапазоны</p></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div><h3>Теория покера</h3><p>Правила, комбинации, оддсы, EV, блокеры, PLO и словарь терминов</p></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div><h3>Диапазоны</h3><p>Чарты: что играть по позициям, а что сбрасывать</p><div class="cnt">2 режима</div></div>
+      <div class="cat"><div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div><h3>Прогресс</h3><p>Календарь занятий, уровни XP и бейджи</p><div class="cnt">2 режима</div></div>
+      <div class="cat donate">
+        <div class="tile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+        <div><h3>Помочь проекту</h3><p>Поддержать разработку донатом на Boosty — проект остаётся бесплатным</p></div>
+      </div>
+    </div>
+    <div class="cardw free">
+      <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Полностью бесплатно</h3>
+      <p>Все режимы открыты без ограничений, прогресс сохраняется в вашем браузере. Это образовательное приложение: нет ставок и реальных денег — только тренировка навыков.</p>
+    </div>
+    <div class="foot">Играйте ответственно. Покер-навыки тренируются практикой.</div>
+  </div></div></div>
+
+  <!-- ================= 2. СИМУЛЯТОР ================= -->
+  <div class="lab"><b>2 · Симулятор Holdem</b> — действие: Фолд / Колл / Рейз-золото, верный ответ — золотая галочка, «Далее» прижата к низу</div>
+  <div class="phone tall" id="shot-sim"><div class="scr"><div class="pad">
+    <div class="topbar">
+      <span class="back"><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M5 12h14"/></svg>Меню</span>
+      <span class="sess">
+        <span class="gold"><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Сессия: новая</span>
+        <span><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Всего: 64% (128)</span>
+      </span>
+    </div>
+    <div class="ttl"><h1>Симулятор Holdem</h1><p>Решения на префлопе и постфлопе с разбором</p></div>
+    <div class="scen">
+      <div class="tags"><span class="tag g">Флоп</span><span class="tag">Стол 6-max</span><span class="tag">Вы: UTG</span></div>
+      <div class="cardsline">
+        <div class="row"><span class="cap">Ваша рука</span>
+          <div class="pc md red"><span class="c1">A</span><span class="su">♥</span><span class="c2">A</span></div>
+          <div class="pc md"><span class="c1">K</span><span class="su">♠</span><span class="c2">K</span></div>
+        </div>
+        <div class="row"><span class="cap">Доска</span>
+          <div class="pc sm red"><span class="c1">Q</span><span class="su">♥</span><span class="c2">Q</span></div>
+          <div class="pc sm red"><span class="c1">J</span><span class="su">♥</span><span class="c2">J</span></div>
+          <div class="pc sm"><span class="c1">4</span><span class="su">♠</span><span class="c2">4</span></div>
+        </div>
+      </div>
+      <div class="vsline">Банк: <b>12 bb</b> · SPR: <b>13</b> · Оппонент: <b>1</b></div>
+      <div class="q">Ваше действие?</div>
+      <div class="actions">
+        <div class="btn-act b-fold">Фолд</div>
+        <div class="btn-act b-call">Колл</div>
+        <div class="btn-act b-raise">Рейз</div>
+      </div>
+    </div>
+    <div class="fb">
+      <div class="head"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>Верно! Рейз — оптимально</div>
+      <p>Две оверкарлы плюс флеш-дро: у вас 9 чистых аутсов и бэкдор стрит — против рейза оппонента играем агрессивно.</p>
+      <ul>
+        <li>9 аутсов на флеш ≈ 36% до ривера (правило 4 и 2)</li>
+        <li>GTO: рейз в 55% случаев, колл в 45%</li>
+      </ul>
+      <div class="hint"><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg>Подсказка использована: 1</div>
+    </div>
+    <div class="dock"><div class="btn-act b-raise">Далее</div></div>
+  </div></div></div>
+
+  <!-- ================= 3. ДИАПАЗОНЫ ================= -->
+  <div class="lab"><b>3 · Диапазоны префлоп</b> — легенда над сеткой, рейз — золото, ячейки 34px с прокруткой, деталь руки снизу</div>
+  <div class="phone tall" id="shot-ranges"><div class="scr"><div class="pad" style="padding-bottom:0">
+    <div class="topbar">
+      <span class="back"><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M5 12h14"/></svg>Категории</span>
+    </div>
+    <div class="ttl"><h1>Диапазоны префлоп</h1><p>Чарты 2–9-max: что играть по позициям, а что сбрасывать</p></div>
+    <div class="selrow" style="margin-top:12px">
+      <span class="chip sel">Стол: 9-max <svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+      <span class="chip sel">Позиция: UTG <svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+      <span class="chip sel">Ситуация: открытие <svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:#D4AF37"></span>Рейз</span>
+      <span><span class="sw" style="background:#0284C7"></span>Колл</span>
+      <span><span class="sw" style="background:#22252A;border:1px solid #33373E"></span>Фолд</span>
+    </div>
+    <div class="gridwrap"><div class="grid13" id="grid13"></div></div>
+  </div>
+  <div class="stickydet">
+    <div class="in"><b>AA</b> — рейз (открытие/3бет)</div>
+  </div>
+  </div></div>
+
+  <!-- ================= 4. КАЛЕНДАРЬ ================= -->
+  <div class="lab"><b>4 · Календарь (Прогресс)</b> — тепловая карта в золотых тонах, сегодня в золотом кольце</div>
+  <div class="phone" id="shot-cal"><div class="scr"><div class="pad">
+    <div class="topbar">
+      <span class="back"><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7M5 12h14"/></svg>Категории</span>
+    </div>
+    <div class="ttl"><h1>Календарь</h1><p>Статистика прохождения упражнений по дням</p></div>
+    <div class="monrow">
+      <span class="chip sel">Ноябрь 2026 <svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+      <span class="st">
+        <span><svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Серия: 5 дн.</span>
+        <span style="color:var(--t3)">Лучшая: 21</span>
+      </span>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="scale">Меньше
+      <span class="sw" style="background:#1B1E23;border:1px solid var(--border)"></span>
+      <span class="sw" style="background:rgba(212,175,55,.16)"></span>
+      <span class="sw" style="background:rgba(212,175,55,.34)"></span>
+      <span class="sw" style="background:rgba(212,175,55,.58)"></span>
+      <span class="sw" style="background:#D4AF37"></span>Больше</div>
+    <div class="cardw" style="margin-top:14px;padding:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span>За месяц: <b style="font-weight:600">214 ответов</b> · точность <b style="color:#D4AF37;font-weight:600">81%</b></span>
+      </div>
+      <div class="lvl" style="margin-top:12px;background:transparent;border-color:var(--border)">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;font-size:12px">
+            <span>Уровень 14 · <b style="color:#D4AF37;font-weight:600">2 340 XP</b></span>
+            <span style="color:var(--t3)">660 XP до «Легенда»</span>
+          </div>
+          <div class="bar"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <!-- ================= HERO ВАРИАНТ D ================= -->
+  <div class="lab"><b>Вариант D</b> — hero без картинки: веер золотых карт на CSS (0 КБ изображений, самый быстрый вариант)</div>
+  <div class="phone" id="shot-heroD" style="height:220px"><div class="scr" style="overflow:hidden"><div class="pad" style="padding-bottom:0">
+    <div class="heroD">
+      <div class="fan">
+        <div class="pc md red" style="width:56px;height:80px"><span class="c1">T</span><span class="su">♥</span><span class="c2">T</span></div>
+        <div class="pc md red" style="width:56px;height:80px"><span class="c1">J</span><span class="su">♥</span><span class="c2">J</span></div>
+        <div class="pc md red" style="width:56px;height:80px"><span class="c1">Q</span><span class="su">♥</span><span class="c2">Q</span></div>
+        <div class="pc md red" style="width:56px;height:80px"><span class="c1">K</span><span class="su">♥</span><span class="c2">K</span></div>
+        <div class="pc md red" style="width:56px;height:80px"><span class="c1">A</span><span class="su">♥</span><span class="c2">A</span></div>
+      </div>
+      <span class="cap">Suited · Texas Hold'em &amp; Omaha</span>
+    </div>
+  </div></div></div>
+
+<script>
+  // ---- сетка 13×13: UTG 9-max, открытие ----
+  const RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+  const raiseFull = new Set(['AA','KK','QQ','JJ','TT','AKs','AQs','AJs','KQs','AKo','AQo']);
+  const mixed = { 'A5s':75, 'A4s':50, 'A9s':50, 'AJo':50, 'KJs':75, 'QJs':50, 'JTs':50, 'T9s':25, '99':50, '88':25, 'KQo':25 };
+  function cls(r,c){ if(r===c) return RANKS[r]+RANKS[r]; if(c>r) return RANKS[r]+RANKS[c]+'s'; return RANKS[c]+RANKS[r]+'o'; }
+  const g = document.getElementById('grid13');
+  let html = '';
+  for (let r=0;r<13;r++) for (let c=0;c<13;c++) {
+    const k = cls(r,c);
+    if (raiseFull.has(k)) html += `<div class="cell r"><span>${k}</span></div>`;
+    else if (mixed[k]) html += `<div class="cell r"><span>${k}</span><span class="f">${mixed[k]}</span></div>`;
+    else html += `<div class="cell o"><span>${k}</span></div>`;
+  }
+  g.innerHTML = html;
+
+  // ---- календарь: ноябрь 2026, пн-старт; 1 ноя = воскресенье ----
+  const levels = {1:2,2:3,3:1,4:2,5:0,6:0,7:3,8:4,9:2,10:1,11:3,12:2,13:0,14:1,15:2,16:4,17:3,18:2,19:1,20:3,21:2,22:4,23:3,24:2,25:1,26:3,27:2,28:2,29:3,30:1};
+  const cal = document.getElementById('cal');
+  let ch = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for (let i=0;i<6;i++) ch += '<div class="day empty"></div>';
+  for (let d=1;d<=30;d++) {
+    const lv = levels[d] ?? 0;
+    ch += `<div class="day l${lv}"><i>${d}</i></div>`;
+  }
+  for (let i=0;i<5;i++) ch += '<div class="day empty"></div>';
+  cal.innerHTML = ch;
+</script>
+</body>
+</html>
