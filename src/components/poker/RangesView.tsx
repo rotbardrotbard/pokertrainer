@@ -1,24 +1,19 @@
 'use client'
 
 // Просмотр диапазонов префлоп: отдельные чарты под каждый размер стола 2–9-max,
-// защита против рейза — с учётом позиции рейзера.
+// защита против рейза — с учётом позиции рейзера и размера стола.
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { TrainerShell, ScenarioCard } from './TrainerShell'
 import { RangeGrid, RangeLegend, classFor, RangeCellAction } from './RangeGrid'
 import {
   Position, openRangeClassesFor, vsRaiseCharts, rangePercent,
-  POSITION_ORDER, POSITION_NAMES_RU, DEFAULT_RAISER, validRaisersFor,
+  POSITION_NAMES_RU, validRaisersFor, tablePositions,
 } from '@/lib/poker/ranges'
-import { seatsForTable, basePos } from '@/lib/poker/gto'
 
 type Mode = 'open' | 'vsRaise'
 
 const SIZES = [2, 3, 4, 5, 6, 7, 8, 9]
-
-function positionsForSize(players: number): Position[] {
-  return [...new Set(seatsForTable(players).map((s) => basePos(s)))]
-}
 
 export function RangesView({ onBack }: { onBack: () => void }) {
   const [players, setPlayers] = useState(6)
@@ -26,14 +21,18 @@ export function RangesView({ onBack }: { onBack: () => void }) {
   const [mode, setMode] = useState<Mode>('open')
   const [raiser, setRaiser] = useState<Position>('CO')
 
-  const positions = useMemo(() => positionsForSize(players), [players])
+  const positions = useMemo(() => tablePositions(players), [players])
   const effectivePos = positions.includes(pos) ? pos : positions.includes('CO') ? 'CO' : positions[0]
 
-  // рейзер валиден для защитника; при смене защитника подставляем ближайший по умолчанию
-  const raiserOptions = useMemo(() => validRaisersFor(effectivePos), [effectivePos])
-  const effectiveRaiser = raiserOptions.includes(raiser) ? raiser : DEFAULT_RAISER[effectivePos]
+  // рейзеры, существующие за столом данного размера и действующие до защитника;
+  // при смене защитника/размера подставляем ближайшего валидного
+  const raiserOptions = useMemo(() => validRaisersFor(effectivePos, players), [effectivePos, players])
+  const effectiveRaiser = raiserOptions.includes(raiser)
+    ? raiser
+    : raiserOptions[raiserOptions.length - 1]
+  const vsRaiseAvailable = raiserOptions.length > 0
 
-  const chart = useMemo(() => (mode === 'open'
+  const chart = useMemo(() => (mode === 'open' || !effectiveRaiser
     ? null
     : vsRaiseCharts(effectivePos, effectiveRaiser, players)), [mode, effectivePos, effectiveRaiser, players])
 
@@ -49,14 +48,20 @@ export function RangesView({ onBack }: { onBack: () => void }) {
 
   function changePlayers(n: number) {
     setPlayers(n)
-    const next = positionsForSize(n)
-    if (!next.includes(pos)) setPos(next.includes('CO') ? 'CO' : next[0])
+    const next = tablePositions(n)
+    const nextPos = next.includes(pos) ? pos : next.includes('CO') ? 'CO' : next[0]
+    if (!next.includes(pos)) setPos(nextPos)
+    // рейзер должен существовать за новым столом и действовать до защитника
+    const opts = validRaisersFor(nextPos, n)
+    if (!opts.includes(raiser)) setRaiser(opts[opts.length - 1] ?? 'CO')
+    if (mode === 'vsRaise' && opts.length === 0) setMode('open') // позиция открывает первой
   }
 
   function changePos(p: Position) {
     setPos(p)
-    const opts = validRaisersFor(p)
-    if (!opts.includes(raiser)) setRaiser(DEFAULT_RAISER[p])
+    const opts = validRaisersFor(p, players)
+    if (!opts.includes(raiser)) setRaiser(opts[opts.length - 1] ?? 'CO')
+    if (mode === 'vsRaise' && opts.length === 0) setMode('open')
   }
 
   let pctLabel = ''
@@ -115,7 +120,11 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           size="sm"
           variant={mode === 'vsRaise' ? 'default' : 'outline'}
           onClick={() => setMode('vsRaise')}
-          className={mode === 'vsRaise' ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-stone-600 bg-stone-800/60 text-stone-200'}
+          disabled={!vsRaiseAvailable}
+          title={vsRaiseAvailable ? undefined : 'Эта позиция действует первой — против рейза не играет'}
+          className={mode === 'vsRaise'
+            ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+            : 'border-stone-600 bg-stone-800/60 text-stone-200 disabled:opacity-40 disabled:cursor-not-allowed'}
         >
           Против рейза
         </Button>
@@ -155,6 +164,8 @@ export function RangesView({ onBack }: { onBack: () => void }) {
           <p className="text-xs text-stone-500">
             Чарты упрощены для обучения: для каждого размера стола задана своя ширина открытия; диапазон защиты
             зависит от позиции рейзера — против поздних открытий (CO/BTN/SB) коллы в 1,4–2,4 раза шире, чем против UTG.
+            В списке «Кто рейзил» только позиции, реально существующие за выбранным столом и действующие до вас:
+            позиция, открывающая первой (например, UTG на столе до 6-max, CO на 4-max), чарта «против рейза» не имеет.
             В реальной GTO-стратегии многие руки играются смешанно (часть комбинаций — рейз, часть — фолд/колл).
           </p>
         </div>

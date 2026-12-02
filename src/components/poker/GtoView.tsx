@@ -16,7 +16,7 @@ import {
 } from '@/lib/poker/gto'
 import type { Street, TierPlan } from '@/lib/poker/gto'
 import type { Position } from '@/lib/poker/ranges'
-import { freqAggregate, freqLabel, mixExamples } from '@/lib/poker/ranges'
+import { freqAggregate, freqLabel, mixExamples, validRaisersFor } from '@/lib/poker/ranges'
 import { parseCard, labelNotation } from '@/lib/poker/cards'
 import type { Card as PokerCard } from '@/lib/poker/cards'
 import { cn } from '@/lib/utils'
@@ -103,7 +103,7 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
   const [opponents, setOpponents] = useState(initial?.opponents ?? 0) // 0 только для «открытия» на префлопе
   const [street, setStreet] = useState<Street>(initial?.street ?? 'preflop')
   const [situation, setSituation] = useState<'open' | 'vsraise'>(initial?.situation ?? 'open')
-  const [raiser, setRaiser] = useState<string>(() => (initial?.raiser ? basePos(initial.raiser) : 'CO'))
+  const [raiser, setRaiser] = useState<Position>(() => (initial?.raiser ? basePos(initial.raiser) : 'CO'))
   const [textureId, setTextureId] = useState('dry')
   const [facing, setFacing] = useState<number>(0)
 
@@ -112,8 +112,19 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
 
   function changePlayers(n: number) {
     setPlayers(n)
-    if (!seatsForTable(n).includes(seat)) setSeat(n === 2 ? 'BTN' : 'CO')
+    const nextSeats = seatsForTable(n)
+    const nextSeat = nextSeats.includes(seat)
+      ? seat
+      : nextSeats.includes('CO') ? 'CO' : nextSeats[0]
+    if (!nextSeats.includes(seat)) setSeat(nextSeat)
+    // позиция, открывающая первой за новым столом, не может играть «против рейза»
+    if (situation === 'vsraise' && validRaisersFor(basePos(nextSeat), n).length === 0) setSituation('open')
     setOpponents((o) => Math.min(o, Math.min(n - 1, 8)))
+  }
+
+  function changeSeat(s: string) {
+    setSeat(s)
+    if (situation === 'vsraise' && validRaisersFor(basePos(s), players).length === 0) setSituation('open')
   }
 
   function changeStreet(s: Street) {
@@ -130,15 +141,11 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
   const pos = basePos(seat)
   const callers = situation === 'vsraise' && street === 'preflop' ? Math.max(0, opponents - 1) : 0
 
-  // позиции рейзера, против которых защита валидна
-  const raiserOptions = useMemo(() => {
-    if (pos === 'UTG') return ['UTG'] // UTG1/UTG2 за 9-max — та же базовая позиция
-    const order = ['UTG', 'MP', 'CO', 'BTN', 'SB']
-    if (pos === 'BB') return order // BB защищается против любых рейзеров
-    return order.slice(0, order.indexOf(pos))
-  }, [pos])
+  // позиции рейзера: существуют за столом данного размера и действуют до защитника
+  const raiserOptions = useMemo(() => validRaisersFor(pos, players), [pos, players])
+  const vsRaiseAvailable = raiserOptions.length > 0
 
-  const effectiveRaiser = (raiserOptions.includes(raiser) ? raiser : raiserOptions[raiserOptions.length - 1] ?? 'CO') as Position
+  const effectiveRaiser = (raiserOptions.includes(raiser) ? raiser : raiserOptions[raiserOptions.length - 1] ?? 'CO')
 
   const holdemChart = useMemo(() => (street === 'preflop'
     ? holdemPreflop(pos, players, situation, callers, effectiveRaiser)
@@ -201,7 +208,7 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
         {/* Позиция */}
         <SelectorRow label="Позиция">
           {seats.map((s) => (
-            <button key={s} type="button" onClick={() => setSeat(s)} className={btnCls(seat === s)} title={SEAT_NAMES_RU[s] ?? s}>
+            <button key={s} type="button" onClick={() => changeSeat(s)} className={btnCls(seat === s)} title={SEAT_NAMES_RU[s] ?? s}>
               {s}
             </button>
           ))}
@@ -222,14 +229,20 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
             <button type="button" onClick={() => changeSituation('open')} className={btnCls(situation === 'open')}>
               Все сбросили — открытие
             </button>
-            <button type="button" onClick={() => changeSituation('vsraise')} className={btnCls(situation === 'vsraise')}>
+            <button
+              type="button"
+              onClick={() => changeSituation('vsraise')}
+              disabled={!vsRaiseAvailable}
+              title={vsRaiseAvailable ? undefined : 'Эта позиция действует первой — против рейза не играет'}
+              className={cn(btnCls(situation === 'vsraise'), !vsRaiseAvailable && 'opacity-40 cursor-not-allowed')}
+            >
               Против рейза
             </button>
           </SelectorRow>
         )}
 
         {/* Позиция рейзера (префлоп, против рейза) */}
-        {street === 'preflop' && situation === 'vsraise' && (
+        {street === 'preflop' && situation === 'vsraise' && vsRaiseAvailable && (
           <SelectorRow label="Кто рейзил">
             {raiserOptions.map((r) => (
               <button key={r} type="button" onClick={() => setRaiser(r)} className={btnCls(effectiveRaiser === r)} title={SEAT_NAMES_RU[r] ?? r}>

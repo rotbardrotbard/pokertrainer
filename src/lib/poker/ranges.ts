@@ -222,12 +222,6 @@ export function topPercentClasses(percent: number): Set<string> {
   return set
 }
 
-/** Классы 3бета и колла против рейза (упрощённо): премиум → 3бет, играбельное → колл */
-export function vsRaiseClasses(pos: Position): { threeBet: Set<string>; call: Set<string> } {
-  const c = vsRaiseCharts(pos, 'CO') ?? { threeBet: new Set<string>(), call: new Set<string>() }
-  return { threeBet: c.threeBet, call: c.call }
-}
-
 // ---------- Компактная нотация чартов ----------
 
 function pairClass(r: number): string {
@@ -381,9 +375,11 @@ const vsCache = new Map<string, VsRaiseChart | null>()
 
 /**
  * Чарт защиты против рейза: зависит и от защитника, и от позиции рейзера.
- * Возвращает null для невозможных сочетаний (рейзер действует после защитника).
+ * Возвращает null для невозможных сочетаний: рейзер действует после защитника
+ * или не существует за столом данного размера.
  */
 export function vsRaiseCharts(defender: Position, raiser: Position, players = 6, callerFactor = 1): VsRaiseChart | null {
+  if (!validRaisersFor(defender, players).includes(raiser)) return null
   const key = `${defender}|${raiser}|${players}|${callerFactor.toFixed(2)}`
   const hit = vsCache.get(key)
   if (hit !== undefined) return hit
@@ -403,17 +399,40 @@ export function vsRaiseCharts(defender: Position, raiser: Position, players = 6,
   return chart
 }
 
-/** Позиция рейзера по умолчанию для защитника (ближайшая ранняя позиция). */
-export const DEFAULT_RAISER: Record<Position, Position> = {
-  UTG: 'UTG', MP: 'UTG', CO: 'MP', BTN: 'CO', SB: 'BTN', BB: 'CO',
+/**
+ * Базовые позиции, существующие за столом данного размера (в порядке действия).
+ * Зеркально seatsForTable/basePos из gto.ts: MP2/HJ/UTG1 сворачиваются в MP/UTG.
+ */
+export function tablePositions(players: number): Position[] {
+  if (players === 2) return ['BTN', 'BB'] // хедз-ап: BTN — он же SB
+  const early = players - 3
+  const collapsed: Position[] =
+    early >= 3 ? ['UTG', 'MP', 'CO'] : early === 2 ? ['MP', 'CO'] : early === 1 ? ['CO'] : []
+  return [...collapsed, 'BTN', 'SB', 'BB']
 }
 
-/** Позиции рейзера, против которых защитник действует валидно. */
-export function validRaisersFor(defender: Position): Position[] {
-  if (defender === 'UTG') return ['UTG'] // против UTG1/UTG2 (9-max) — та же базовая позиция
-  const order: Position[] = ['UTG', 'MP', 'CO', 'BTN', 'SB']
-  if (defender === 'BB') return order // BB защищается против любых рейзеров
-  return order.slice(0, order.indexOf(defender))
+/** Позиция рейзера по умолчанию для защитника (ближайшая ранняя позиция). */
+export const DEFAULT_RAISER: Record<Position, Position> = {
+  UTG: 'UTG', MP: 'UTG', CO: 'MP', BTN: 'CO', SB: 'BTN', BB: 'SB',
+}
+
+/**
+ * Позиции рейзера, против которых защитник действует валидно ЗА СТОЛОМ данного размера.
+ * Рейзер должен существовать за столом и действовать до защитника; особый случай —
+ * UTG против UTG (UTG1/UTG2) доступен только за столами 7–9-max.
+ */
+export function validRaisersFor(defender: Position, players = 9): Position[] {
+  const table = tablePositions(players)
+  if (!table.includes(defender)) return []
+  if (defender === 'UTG') {
+    // за столами 7–9-max есть UTG1/UTG2 — та же базовая позиция; иначе UTG открывает первым
+    return players >= 7 ? ['UTG'] : []
+  }
+  const defIdx = POSITION_ORDER.indexOf(defender)
+  return table.filter((p) => {
+    if (p === defender) return false
+    return POSITION_ORDER.indexOf(p) < defIdx
+  })
 }
 
 // ---------- Частотные смеси (как в GTO-солвере) ----------

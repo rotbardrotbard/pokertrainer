@@ -419,7 +419,13 @@ export function genEvQuestion(): EvQuestion {
   const required = bet / (pot + 2 * bet)
   // генерируем эквити рядом с порогом, чтобы решение было нетривиальным
   const delta = Math.random() * 0.22 - 0.11
-  const equity = Math.min(0.95, Math.max(0.05, required + delta))
+  let equity = Math.min(0.95, Math.max(0.05, required + delta))
+  // не подходим к порогу вплотную: иначе округление EV до 0,1 может «съесть» знак
+  // и правильным ответом окажется фолд при эквити выше требуемой
+  const minGap = 0.05 / (pot + 2 * bet) + 0.001
+  if (Math.abs(equity - required) < minGap) {
+    equity = Math.min(0.95, Math.max(0.05, required + (delta >= 0 ? minGap : -minGap)))
+  }
   const equityPct = Math.round(equity * 1000) / 10
   const eq = equityPct / 100
   const evCall = r1(eq * (pot + bet) - (1 - eq) * bet)

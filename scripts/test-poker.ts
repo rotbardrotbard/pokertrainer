@@ -4,7 +4,7 @@ import type { Card } from '../src/lib/poker/cards'
 import { evaluate7, evaluate7BruteForce, evaluate5, handName, scoreCategory } from '../src/lib/poker/evaluator'
 import { simulateEquity, countOuts } from '../src/lib/poker/equity'
 import {
-  openRangeClasses, rangePercent, topPercentClasses, handClass, vsRaiseClasses,
+  openRangeClasses, rangePercent, topPercentClasses, handClass, vsRaiseCharts,
   allHandClasses, chenScore, orderedClasses,
 } from '../src/lib/poker/ranges'
 import {
@@ -223,9 +223,13 @@ function evalScore(strs: string[]): number {
   console.log('top30%:', rangePercent(top30).toFixed(1) + '%')
   assert(rangePercent(top30) > 28 && rangePercent(top30) < 32, 'top30 ≈ 30%')
 
-  const { threeBet, call } = vsRaiseClasses('BTN')
-  assert(threeBet.has('AA') && threeBet.has('AKs'), '3bet range has AA, AKs')
-  assert(call.has('T9s') && !call.has('AA'), 'call range has T9s, not AA')
+  const btnChart = vsRaiseCharts('BTN', 'CO', 6)
+  if (btnChart) {
+    assert(btnChart.threeBet.has('AA') && btnChart.threeBet.has('AKs'), '3bet range has AA, AKs')
+    assert(btnChart.call.has('T9s') && !btnChart.call.has('AA'), 'call range has T9s, not AA')
+  } else {
+    assert(false, 'vsRaiseCharts(BTN, CO, 6) не должен быть null')
+  }
 
   // Чен: порядок рук разумный
   assert(chenScore('AA') >= chenScore('KK'), 'AA >= KK')
