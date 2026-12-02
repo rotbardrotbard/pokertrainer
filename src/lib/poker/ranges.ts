@@ -379,7 +379,11 @@ const vsCache = new Map<string, VsRaiseChart | null>()
  * или не существует за столом данного размера.
  */
 export function vsRaiseCharts(defender: Position, raiser: Position, players = 6, callerFactor = 1): VsRaiseChart | null {
-  if (!validRaisersFor(defender, players).includes(raiser)) return null
+  // пара UTG×UTG недоступна в свёрнутых позициях «Диапазонов», но данные нужны
+  // GTO-чартам для честного сценария «место UTG1 против открытия с UTG» (9-max)
+  const raiserOk = validRaisersFor(defender, players).includes(raiser)
+    || (defender === 'UTG' && raiser === 'UTG' && players >= 7)
+  if (!raiserOk) return null
   const key = `${defender}|${raiser}|${players}|${callerFactor.toFixed(2)}`
   const hit = vsCache.get(key)
   if (hit !== undefined) return hit
@@ -417,22 +421,19 @@ export const DEFAULT_RAISER: Record<Position, Position> = {
 }
 
 /**
- * Позиции рейзера, против которых защитник действует валидно ЗА СТОЛОМ данного размера.
- * Рейзер должен существовать за столом и действовать до защитника; особый случай —
- * UTG против UTG (UTG1/UTG2) доступен только за столами 7–9-max.
+ * Позиции рейзера, против которых защитник играет валидно ЗА СТОЛОМ данного размера
+ * (свёрнутые базовые позиции, как в разделе «Диапазоны»). Рейзер должен существовать
+ * за столом и действовать до защитника, поэтому позиция, открывающая первой
+ * (UTG на столах 6–9-max, MP на 5-max, CO на 4-max), рейзеров не имеет.
+ * Сценарий «второе раннее место (UTG1) против открытия с UTG» на 9-max доступен
+ * в GTO-чартах: см. validRaisersForSeat (gto.ts) — vsRaiseCharts для пары
+ * UTG×UTG на широких столах данные сохраняет.
  */
 export function validRaisersFor(defender: Position, players = 9): Position[] {
   const table = tablePositions(players)
   if (!table.includes(defender)) return []
-  if (defender === 'UTG') {
-    // за столами 7–9-max есть UTG1/UTG2 — та же базовая позиция; иначе UTG открывает первым
-    return players >= 7 ? ['UTG'] : []
-  }
   const defIdx = POSITION_ORDER.indexOf(defender)
-  return table.filter((p) => {
-    if (p === defender) return false
-    return POSITION_ORDER.indexOf(p) < defIdx
-  })
+  return table.filter((p) => p !== defender && POSITION_ORDER.indexOf(p) < defIdx)
 }
 
 // ---------- Частотные смеси (как в GTO-солвере) ----------

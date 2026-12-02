@@ -10,13 +10,13 @@ import { RangeGrid } from './RangeGrid'
 import { GAME_NAMES_RU, HOLE_COUNT, sampleRangeHands, omahaRangeComposition, handToSymbols } from '@/lib/poker/handRanges'
 import type { GameKind } from '@/lib/poker/handRanges'
 import {
-  STREET_NAMES_RU, seatsForTable, SEAT_NAMES_RU, basePos,
+  STREET_NAMES_RU, seatsForTable, SEAT_NAMES_RU, basePos, validRaisersForSeat,
   holdemPreflop, holdemAction, omahaPreflop,
   postflopPlan, preflopNotes,
 } from '@/lib/poker/gto'
 import type { Street, TierPlan } from '@/lib/poker/gto'
 import type { Position } from '@/lib/poker/ranges'
-import { freqAggregate, freqLabel, mixExamples, validRaisersFor } from '@/lib/poker/ranges'
+import { freqAggregate, freqLabel, mixExamples } from '@/lib/poker/ranges'
 import { parseCard, labelNotation } from '@/lib/poker/cards'
 import type { Card as PokerCard } from '@/lib/poker/cards'
 import { cn } from '@/lib/utils'
@@ -118,13 +118,13 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
       : nextSeats.includes('CO') ? 'CO' : nextSeats[0]
     if (!nextSeats.includes(seat)) setSeat(nextSeat)
     // позиция, открывающая первой за новым столом, не может играть «против рейза»
-    if (situation === 'vsraise' && validRaisersFor(basePos(nextSeat), n).length === 0) setSituation('open')
+    if (situation === 'vsraise' && validRaisersForSeat(nextSeat, n).length === 0) setSituation('open')
     setOpponents((o) => Math.min(o, Math.min(n - 1, 8)))
   }
 
   function changeSeat(s: string) {
     setSeat(s)
-    if (situation === 'vsraise' && validRaisersFor(basePos(s), players).length === 0) setSituation('open')
+    if (situation === 'vsraise' && validRaisersForSeat(s, players).length === 0) setSituation('open')
   }
 
   function changeStreet(s: Street) {
@@ -139,46 +139,49 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
   }
 
   const pos = basePos(seat)
-  const callers = situation === 'vsraise' && street === 'preflop' ? Math.max(0, opponents - 1) : 0
 
-  // позиции рейзера: существуют за столом данного размера и действуют до защитника
-  const raiserOptions = useMemo(() => validRaisersFor(pos, players), [pos, players])
+  // позиции рейзера для конкретного МЕСТА: существуют за столом данного размера и действуют до героя
+  const raiserOptions = useMemo(() => validRaisersForSeat(seat, players), [seat, players])
   const vsRaiseAvailable = raiserOptions.length > 0
+
+  // месту без защиты против рейза (оно открывает первым) показываем открытие
+  const activeSituation: 'open' | 'vsraise' = situation === 'vsraise' && !vsRaiseAvailable ? 'open' : situation
+  const callers = activeSituation === 'vsraise' && street === 'preflop' ? Math.max(0, opponents - 1) : 0
 
   const effectiveRaiser = (raiserOptions.includes(raiser) ? raiser : raiserOptions[raiserOptions.length - 1] ?? 'CO')
 
   const holdemChart = useMemo(() => (street === 'preflop'
-    ? holdemPreflop(pos, players, situation, callers, effectiveRaiser)
-    : null), [street, pos, players, situation, callers, effectiveRaiser])
+    ? holdemPreflop(pos, players, activeSituation, callers, effectiveRaiser)
+    : null), [street, pos, players, activeSituation, callers, effectiveRaiser])
 
   const omahaChart = useMemo(() => (street === 'preflop' && game !== 'holdem'
-    ? omahaPreflop(game as 'omaha4' | 'omaha5', pos, players, situation, callers, effectiveRaiser)
-    : null), [street, game, pos, players, situation, callers, effectiveRaiser])
+    ? omahaPreflop(game as 'omaha4' | 'omaha5', pos, players, activeSituation, callers, effectiveRaiser)
+    : null), [street, game, pos, players, activeSituation, callers, effectiveRaiser])
 
   const plan = useMemo(() => (street !== 'preflop'
     ? postflopPlan(game, street, TEXTURE_PRESETS.find((p) => p.id === textureId)?.codes.map((code) => parseCard(code) as PokerCard) ?? [], opponents, seat, facing > 0 ? facing : null)
     : null), [game, street, opponents, seat, textureId, facing])
 
   const notes = useMemo(() => (street === 'preflop'
-    ? preflopNotes(game, pos, situation, callers, effectiveRaiser, players)
-    : []), [game, street, pos, situation, callers, effectiveRaiser, players])
+    ? preflopNotes(game, pos, activeSituation, callers, effectiveRaiser, players)
+    : []), [game, street, pos, activeSituation, callers, effectiveRaiser, players])
 
   const omahaOpenHands = useMemo(() => {
     if (street !== 'preflop' || game === 'holdem' || !omahaChart) return null
-    if (situation === 'open') return sampleRangeHands(game as 'omaha4' | 'omaha5', omahaChart.openPercent, 8, 31)
+    if (activeSituation === 'open') return sampleRangeHands(game as 'omaha4' | 'omaha5', omahaChart.openPercent, 8, 31)
     return sampleRangeHands(game as 'omaha4' | 'omaha5', omahaChart.threeBetPercent, 5, 17)
-  }, [street, game, omahaChart, situation])
+  }, [street, game, omahaChart, activeSituation])
 
   const omahaCallHands = useMemo(() => {
-    if (street !== 'preflop' || game === 'holdem' || !omahaChart || situation === 'open') return null
+    if (street !== 'preflop' || game === 'holdem' || !omahaChart || activeSituation === 'open') return null
     return sampleRangeHands(game as 'omaha4' | 'omaha5', omahaChart.callPercent, 5, 23)
-  }, [street, game, omahaChart, situation])
+  }, [street, game, omahaChart, activeSituation])
 
   const omahaComposition = useMemo(() => {
     if (street !== 'preflop' || game === 'holdem' || !omahaChart) return null
-    const percent = situation === 'open' ? omahaChart.openPercent : omahaChart.callPercent
+    const percent = activeSituation === 'open' ? omahaChart.openPercent : omahaChart.callPercent
     return omahaRangeComposition(game as 'omaha4' | 'omaha5', percent, 2500)
-  }, [street, game, omahaChart, situation])
+  }, [street, game, omahaChart, activeSituation])
 
   return (
     <TrainerShell
@@ -226,15 +229,15 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
         {/* Ситуация (только префлоп) */}
         {street === 'preflop' && (
           <SelectorRow label="Ситуация">
-            <button type="button" onClick={() => changeSituation('open')} className={btnCls(situation === 'open')}>
+            <button type="button" onClick={() => changeSituation('open')} className={btnCls(activeSituation === 'open')}>
               Все сбросили — открытие
             </button>
             <button
               type="button"
               onClick={() => changeSituation('vsraise')}
               disabled={!vsRaiseAvailable}
-              title={vsRaiseAvailable ? undefined : 'Эта позиция действует первой — против рейза не играет'}
-              className={cn(btnCls(situation === 'vsraise'), !vsRaiseAvailable && 'opacity-40 cursor-not-allowed')}
+              title={vsRaiseAvailable ? undefined : 'Это место действует первым — против рейза не играет'}
+              className={cn(btnCls(activeSituation === 'vsraise'), !vsRaiseAvailable && 'opacity-40 cursor-not-allowed')}
             >
               Против рейза
             </button>
@@ -242,7 +245,7 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
         )}
 
         {/* Позиция рейзера (префлоп, против рейза) */}
-        {street === 'preflop' && situation === 'vsraise' && vsRaiseAvailable && (
+        {street === 'preflop' && activeSituation === 'vsraise' && vsRaiseAvailable && (
           <SelectorRow label="Кто рейзил">
             {raiserOptions.map((r) => (
               <button key={r} type="button" onClick={() => setRaiser(r)} className={btnCls(effectiveRaiser === r)} title={SEAT_NAMES_RU[r] ?? r}>
@@ -278,8 +281,8 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
         )}
 
         {/* Соперники */}
-        <SelectorRow label={street === 'preflop' && situation === 'open' ? 'Лимпов до вас' : 'Соперников в банке'}>
-          {Array.from({ length: (street === 'preflop' && situation === 'open' ? maxOpp + 1 : maxOpp) }, (_, i) => (
+        <SelectorRow label={street === 'preflop' && activeSituation === 'open' ? 'Лимпов до вас' : 'Соперников в банке'}>
+          {Array.from({ length: (street === 'preflop' && activeSituation === 'open' ? maxOpp + 1 : maxOpp) }, (_, i) => (
             <button
               key={i}
               type="button"
@@ -291,9 +294,9 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
             </button>
           ))}
           <span className="text-xs text-stone-500 ml-1">
-            {street === 'preflop' && situation === 'open'
+            {street === 'preflop' && activeSituation === 'open'
               ? '(0 — вы действуете первым)'
-              : situation === 'vsraise'
+              : activeSituation === 'vsraise'
                 ? `(рейзер + ${Math.max(0, opponents - 1)} колл${Math.max(0, opponents - 1) === 1 ? '' : Math.max(0, opponents - 1) >= 2 && Math.max(0, opponents - 1) <= 4 ? 'а' : 'ов'})`
                 : `(до ${maxOpp} — стол ${players}-max)`}
           </span>
@@ -302,15 +305,15 @@ export function GtoView({ onBack, initial }: { onBack: () => void; initial?: Gto
 
       {/* Результат: префлоп */}
       {street === 'preflop' && game === 'holdem' && holdemChart && (
-        <PreflopHoldem chart={holdemChart} pos={pos} players={players} situation={situation} raiser={effectiveRaiser} opponents={opponents} notes={notes} />
+        <PreflopHoldem chart={holdemChart} pos={seat !== pos ? seat : pos} players={players} situation={activeSituation} raiser={effectiveRaiser} opponents={opponents} notes={notes} />
       )}
 
       {street === 'preflop' && game !== 'holdem' && omahaChart && (
         <PreflopOmaha
           game={game as 'omaha4' | 'omaha5'}
           chart={omahaChart}
-          pos={pos}
-          situation={situation}
+          pos={seat !== pos ? seat : pos}
+          situation={activeSituation}
           raiser={effectiveRaiser}
           players={players}
           opponents={opponents}

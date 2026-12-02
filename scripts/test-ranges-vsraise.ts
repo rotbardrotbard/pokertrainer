@@ -1,12 +1,17 @@
 // Проверка режима «Против рейза» в диапазонах префлоп: валидность пар
 // «защитник × рейзер × размер стола» и согласованность чартов.
-// Ошибка (баг-репорт): список рейзеров не зависел от размера стола —
-// за столами 2–6-max предлагались позиции, которых не существует
-// (например, «Защита UTG против открытия с UTG» на 6-max, «BB против CO» на HU).
+// Ошибки из баг-репортов:
+// 1) список рейзеров не зависел от размера стола — за столами 2–6-max
+//    предлагались позиции, которых не существует (например, «BB против CO» на HU);
+// 2) «Защита UTG против открытия с UTG» — свёрнутая кнопка UTG на столах 7–9-max
+//    предлагала рейзера UTG (защита от собственного рейза). Исправлено: UTG нигде
+//    не играет «против рейза»; честный сценарий «UTG1 против UTG» доступен только
+//    в GTO-чартах на уровне мест (validRaisersForSeat).
 import {
   Position, vsRaiseCharts, validRaisersFor, tablePositions,
   DEFAULT_RAISER, POSITION_ORDER,
 } from '../src/lib/poker/ranges'
+import { validRaisersForSeat } from '../src/lib/poker/gto'
 
 let failures = 0
 function assert(cond: boolean, msg: string) {
@@ -48,13 +53,10 @@ for (const n of SIZES) {
   for (const defender of table) {
     const opts = validRaisersFor(defender, n)
     const allExist = opts.every((r) => table.includes(r))
-    const allEarlier = opts.every((r) => {
-      if (r === defender) return defender === 'UTG' && n >= 7 // UTG1/UTG2 за 7–9-max
-      return POSITION_ORDER.indexOf(r) < POSITION_ORDER.indexOf(defender)
-    })
+    const allEarlier = opts.every((r) => POSITION_ORDER.indexOf(r) < POSITION_ORDER.indexOf(defender))
     assert(allExist, `${n}-max, защитник ${defender}: рейзеры [${opts.join(',')}] существуют за столом`)
     assert(allEarlier, `${n}-max, защитник ${defender}: рейзеры [${opts.join(',')}] действуют до защитника`)
-    if (defender === 'UTG' && n <= 6) {
+    if (defender === 'UTG') {
       assert(opts.length === 0, `${n}-max, защитник UTG: UTG открывает первым — «против рейза» недоступно`)
     }
     // каждый предложенный рейзер даёт непустой чарт
@@ -83,9 +85,11 @@ for (const n of SIZES) {
   }
 }
 
-console.log('\n--- конкретные случаи из баг-репорта ---')
+console.log('\n--- конкретные случаи из баг-репортов ---')
 assert(validRaisersFor('UTG', 6).length === 0, '6-max: UTG не защищается против рейза (открывает первым)')
-assert(validRaisersFor('UTG', 9).join(',') === 'UTG', '9-max: UTG против UTG (UTG1/UTG2) — доступно')
+assert(validRaisersFor('UTG', 7).length === 0, '7-max: UTG нигде не защищается против рейза (исправленный баг «UTG против UTG»)')
+assert(validRaisersFor('UTG', 8).length === 0, '8-max: UTG нигде не защищается против рейза')
+assert(validRaisersFor('UTG', 9).length === 0, '9-max: UTG нигде не защищается против рейза; сценарий UTG1×UTG — только на уровне мест в GTO')
 assert(validRaisersFor('BTN', 2).length === 0, '2-max (HU): BTN открывает первым — «против рейза» недоступно')
 assert(validRaisersFor('BB', 2).join(',') === 'BTN', '2-max (HU): BB против BTN — единственный вариант')
 assert(validRaisersFor('BB', 3).join(',') === 'BTN,SB', '3-max: BB против BTN/SB')
@@ -125,14 +129,29 @@ console.log('\n--- чарты: согласованность процентов
 }
 
 // невозможные пары не возвращают чарт
-console.log('\n--- невозможные пары ---')
+console.log('\n--- невозможные пары и данные для мест GTO ---')
 assert(vsRaiseCharts('UTG', 'UTG', 6) == null, 'UTG×UTG на 6-max → null')
 assert(vsRaiseCharts('UTG', 'UTG', 2) == null, 'UTG×UTG на 2-max → null')
-assert(vsRaiseCharts('UTG', 'UTG', 9) != null, 'UTG×UTG на 9-max → чарт есть')
+assert(vsRaiseCharts('UTG', 'UTG', 9) != null, 'UTG×UTG на 9-max → чарт есть (данные для места UTG1 в GTO)')
+assert(vsRaiseCharts('UTG', 'UTG', 7) != null, 'UTG×UTG на 7-max → чарт есть (данные; в «Диапазонах» пара недоступна)')
+assert(vsRaiseCharts('UTG', 'UTG', 8) != null, 'UTG×UTG на 8-max → чарт есть (данные; в «Диапазонах» пара недоступна)')
 assert(vsRaiseCharts('MP', 'UTG', 6) != null, 'MP×UTG на 6-max → чарт есть')
 assert(vsRaiseCharts('SB', 'BTN', 4) != null, 'SB×BTN на 4-max → чарт есть')
 assert(vsRaiseCharts('SB', 'MP', 4) == null, 'SB×MP на 4-max → null (MP не существует за 4-max)')
 assert(vsRaiseCharts('BB', 'MP', 3) == null, 'BB×MP на 3-max → null (MP не существует за 3-max)')
+
+// seat-хелпер GTO-чартов: уровнь мест, честный «UTG1 против UTG»
+console.log('\n--- validRaisersForSeat: уровнь мест (GTO-чарты) ---')
+assert(validRaisersForSeat('UTG', 9).length === 0, '9-max, место UTG: открывает первым — рейзеров нет')
+assert(validRaisersForSeat('UTG1', 9).join(',') === 'UTG', '9-max, место UTG1 против UTG — доступно (честный сценарий)')
+assert(validRaisersForSeat('MP', 7).join(',') === 'UTG', '7-max, место MP (второе раннее) против UTG — доступно')
+assert(validRaisersForSeat('MP2', 9).join(',') === 'UTG', '9-max, место MP2: чарта MP×MP нет — только UTG')
+assert(validRaisersForSeat('HJ', 8).join(',') === 'UTG', '8-max, место HJ: только UTG (MP×MP отфильтрован)')
+assert(validRaisersForSeat('BB', 6).join(',') === 'UTG,MP,CO,BTN,SB', '6-max, место BB против всех пятерых')
+assert(validRaisersForSeat('BTN', 4).join(',') === 'CO', '4-max, место BTN против CO')
+assert(validRaisersForSeat('CO', 4).length === 0, '4-max, место CO: открывает первым')
+assert(validRaisersForSeat('BTN', 2).length === 0, '2-max (HU), место BTN: открывает первым')
+assert(validRaisersForSeat('BB', 2).join(',') === 'BTN', '2-max (HU), место BB против BTN')
 
 console.log('---')
 if (failures > 0) {

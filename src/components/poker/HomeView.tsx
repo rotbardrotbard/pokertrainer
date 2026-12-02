@@ -80,7 +80,7 @@ export const CATEGORIES: Category[] = [
     icon: Grid3x3,
     items: [
       { id: 'gto', title: 'GTO-чарты', desc: 'Стол, позиция, соперники и раунд: что играть, что сбрасывать', icon: Compass },
-      { id: 'ranges', title: 'Диапазоны префлоп', desc: 'Чарты 6-max по позициям', icon: Grid3x3 },
+      { id: 'ranges', title: 'Диапазоны префлоп', desc: 'Чарты 2–9-max по позициям и рейзеру', icon: Grid3x3 },
     ],
   },
   {

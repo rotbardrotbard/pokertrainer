@@ -51,6 +51,25 @@ export function basePos(seat: string): Position {
   return 'BB'
 }
 
+/**
+ * Рейзеры для конкретного МЕСТА за столом (GTO-чарты, места различают UTG1/MP2/HJ).
+ * В отличие от validRaisersFor (свёрнутые позиции «Диапазонов») допускает честный
+ * сценарий «UTG1 против открытия с UTG» на 9-max: рейзер — другое место, до героя.
+ * В список попадают только базовые позиции, по которым есть чарт защиты.
+ */
+export function validRaisersForSeat(seat: string, players: number): Position[] {
+  const seats = seatsForTable(players)
+  const idx = seats.indexOf(seat)
+  if (idx <= 0) return [] // первое место за столом всегда открывает само
+  const bp = basePos(seat)
+  const out: Position[] = []
+  for (let i = 0; i < idx; i++) {
+    const b = basePos(seats[i])
+    if (!out.includes(b) && vsRaiseCharts(bp, b, players) != null) out.push(b)
+  }
+  return out
+}
+
 export const SEAT_NAMES_RU: Record<string, string> = {
   UTG: 'UTG — под пушкой',
   UTG1: 'UTG1',
