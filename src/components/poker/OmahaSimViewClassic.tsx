@@ -3,8 +3,8 @@
 // Симулятор раздач для классической Омахи (4-card, одна доска).
 // Тренировка: префлоп по GTO-чартам позиции, постфлоп по эквити,
 // после ответа — разбор; по запросу доступна подсказка до ответа.
-// Экзамен: серия раздач без подсказок и мгновенного разбора — в конце
-// оценка и полный разбор всех ответов.
+// Экзамен: серия раздач без подсказок; после каждого ответа сразу виден
+// вердикт и правильный ответ, в конце — оценка и полный разбор всех ответов.
 import { useState } from 'react'
 import {
   Compass, ArrowUpRight, Lightbulb, GraduationCap, CheckCircle2, XCircle, ChevronRight, Flag,
@@ -42,6 +42,14 @@ const ACTION_RU: Record<OmahaSimAction, string> = {
   raise: 'рейз',
   call: 'колл',
   fold: 'фолд',
+}
+
+/** Подпись для строки «Правильный ответ»: с микс-альтернативой, если она есть. */
+function correctAnswerText(sc: OmahaSimScenarioSingle): string {
+  const main = ACTION_RU[sc.correctAction]
+  if (sc.altAction === undefined) return main
+  const freq = sc.altFreq !== undefined ? ` ~${sc.altFreq}%` : ''
+  return `${main} (допустим и ${ACTION_RU[sc.altAction]}${freq})`
 }
 
 const EXAM_LENGTHS: ExamLength[] = [5, 10, 20]
@@ -317,9 +325,8 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
       </Button>
       {sc.actionLabels.call && (
         <Button
-          variant="outline"
           onClick={() => onAnswer('call')}
-          className="border-call bg-call/90 text-stone-950 hover:bg-call"
+          className="bg-call/90 text-stone-950 hover:bg-call"
         >
           {sc.actionLabels.call}
         </Button>
@@ -341,6 +348,12 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
     const given = examAnswers[examIndex] ?? null
     const isLast = examIndex + 1 >= examQueue.length
     const answeredCount = examAnswers.filter((x) => x !== null).length
+    // баланс верных/неверных — для прогресс-бара (золото/серебро)
+    let okCount = 0
+    examAnswers.forEach((a, i) => {
+      if (a !== null && isOmahaSimActionCorrect(examQueue[i], a)) okCount++
+    })
+    const errCount = answeredCount - okCount
 
     return (
       <TrainerShell title={META.title} subtitle={META.subtitle} trainerId={trainerId} onBack={onBack}>
@@ -355,8 +368,17 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
             </span>
           </div>
 
-          <div className="h-1.5 rounded-full bg-stone-800 overflow-hidden">
-            <div className="h-full bg-gold transition-all" style={{ width: `${(answeredCount / examQueue.length) * 100}%` }} />
+          {/* прогресс: золото — верные ответы, серебро — ошибки */}
+          <div className="flex flex-col gap-1">
+            <div className="flex h-1.5 rounded-full bg-stone-800 overflow-hidden">
+              <div className="h-full bg-gold transition-all" style={{ width: `${(okCount / examQueue.length) * 100}%` }} />
+              <div className="h-full bg-call transition-all" style={{ width: `${(errCount / examQueue.length) * 100}%` }} />
+            </div>
+            {answeredCount > 0 && (
+              <p className="text-xs text-stone-500">
+                Верно: <b className="font-normal text-gold">{okCount}</b> · Ошибок: <b className="font-normal text-call">{errCount}</b>
+              </p>
+            )}
           </div>
 
           {scenarioBody(sc, false)}
@@ -375,15 +397,36 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
               </Button>
             </>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-800 bg-stone-900/60 p-3">
-              <span className="text-xs text-stone-400">
-                Ответ зафиксирован: <b className="text-stone-100 font-normal">{ACTION_RU[given]}</b>. Разбор всех ответов — в конце экзамена.
-              </span>
-              <Button onClick={examNext} className="bg-gold text-stone-950 hover:bg-gold/90 h-8 shrink-0">
-                {isLast ? 'К результатам' : 'Следующий вопрос'}
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            </div>
+            (() => {
+              const ok = isOmahaSimActionCorrect(sc, given)
+              return (
+                <div className={cn(
+                  'flex flex-col gap-2 rounded-lg border p-3',
+                  ok ? 'border-stone-800 bg-stone-900/60' : 'border-red-900/50 bg-red-950/20',
+                )}>
+                  {/* ответ виден сразу: вердикт, правильный ответ и разбор — как на тренировке */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                    <span className={cn('flex items-center gap-1.5 text-sm font-medium', ok ? 'text-gold' : 'text-red-400')}>
+                      {ok ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                      {ok ? 'Верно!' : 'Ошибка'}
+                    </span>
+                    <span className="text-stone-500">
+                      Правильный ответ: <b className="font-normal text-stone-100">{correctAnswerText(sc)}</b>
+                    </span>
+                    <span className="text-stone-500">
+                      Ваш ответ: <b className={cn('font-normal', ok ? 'text-gold/80' : 'text-red-300')}>{ACTION_RU[given]}</b>
+                    </span>
+                  </div>
+                  <p className="text-xs text-stone-400">{sc.explanation}</p>
+                  <div className="flex justify-end">
+                    <Button onClick={examNext} className="bg-gold text-stone-950 hover:bg-gold/90 h-8 shrink-0">
+                      {isLast ? 'К результатам' : 'Следующий вопрос'}
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              )
+            })()
           )}
         </ScenarioCard>
       </TrainerShell>
@@ -477,7 +520,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
                     {/* правильный ответ виден сразу — у каждого вопроса */}
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-8">
                       <span className="text-stone-500">
-                        Правильный ответ: <b className="font-normal text-stone-100">{ACTION_RU[sc.correctAction]}</b>
+                        Правильный ответ: <b className="font-normal text-stone-100">{correctAnswerText(sc)}</b>
                       </span>
                       <span className="text-stone-500">
                         Ваш ответ: <b className={cn('font-normal', ok ? 'text-gold/80' : 'text-red-300')}>{given ? ACTION_RU[given] : '—'}</b>
@@ -511,7 +554,7 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
             <li>Постфлоп — по эквити и пот-оддсам: колл прибылен, если эквити выше требуемых</li>
             <li>По кнопке «Подсказка» — эквити до ответа (постфлоп) или место руки по чарту (префлоп); раздача с подсказкой не идёт в статистику</li>
             <li>После ответа — чарт позиции и переход в раздел GTO с вашими параметрами</li>
-            <li>Режим экзамена: серия раздач без подсказок — в конце оценка и разбор ошибок</li>
+            <li>Режим экзамена: серия раздач без подсказок; верное решение видно сразу после ответа — в конце оценка и полный разбор</li>
           </ul>
           <Button onClick={next} className="bg-gold text-stone-950 hover:bg-gold/90">
             Начать сессию
@@ -523,9 +566,9 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
               Режим экзамена
             </div>
             <p className="text-xs text-stone-400">
-              Серия раздач без подсказок и мгновенного разбора: открытия, защита против рейза и
-              постфлоп (флоп, терн и ривер — поровну). В конце — оценка и разбор всех
-              ответов. Ответы экзамена идут в общую статистику.
+              Серия раздач без подсказок: после каждого ответа сразу видно верное решение и
+              разбор, в конце — оценка и сводка всех ответов. Постфлоп — флоп, терн и ривер
+              поровну. Ответы экзамена идут в общую статистику.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-stone-400">Длина экзамена:</span>

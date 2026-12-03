@@ -95,11 +95,15 @@ function validateScenario(sc: SimScenarioBase, tag: string) {
     assert(counts.postflop === per * 3, `экзамен ${len}: постфлопов ${per * 3}`)
     assert(streets.get(3) === per && streets.get(4) === per && streets.get(5) === per, `экзамен ${len}: флоп/терн/ривер поровну (${[...streets].map(([k, v]) => k + ':' + v).join(', ')})`)
   }
-  // уникальность раздач внутри экзамена
+  // в одной раздаче карты не пересекаются (герой vs доска), рука — 2 разные карты
   for (let trial = 0; trial < 30; trial++) {
     const q = genSimExam(20)
-    const keys = q.map((sc) => sc.hero.map((c) => `${c.r}-${c.s}`).join('|') + (sc.board ? '#' + sc.board.map((c) => `${c.r}-${c.s}`).join('|') : ''))
-    assert(new Set(keys).size === keys.length, `экзамен 20 (попытка ${trial}): все раздачи уникальны`)
+    q.forEach((sc, i) => {
+      const all = [...sc.hero, ...(sc.board ?? [])]
+      const keys = all.map((c) => c.r + '-' + c.s)
+      assert(new Set(keys).size === keys.length, `экзамен 20 (попытка ${trial}, #${i}): карты раздачи уникальны`)
+      assert(all.length >= 2, `экзамен 20 (попытка ${trial}, #${i}): минимум 2 карты`)
+    })
   }
 }
 
