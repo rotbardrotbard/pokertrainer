@@ -472,9 +472,15 @@ export function OmahaSimViewClassic({ onBack, onOpenGto }: { onBack: () => void;
                         {kindBadgeLabel(sc)}
                       </Badge>
                       <CardRow cards={sc.hero} size="sm" className="ml-1" />
-                      <span className="text-xs text-stone-500 ml-auto">
+                      {sc.board && <CardRow cards={sc.board} size="xs" className="ml-2" />}
+                    </div>
+                    {/* правильный ответ виден сразу — у каждого вопроса */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-8">
+                      <span className="text-stone-500">
+                        Правильный ответ: <b className="font-normal text-stone-100">{ACTION_RU[sc.correctAction]}</b>
+                      </span>
+                      <span className="text-stone-500">
                         Ваш ответ: <b className={cn('font-normal', ok ? 'text-gold/80' : 'text-red-300')}>{given ? ACTION_RU[given] : '—'}</b>
-                        {!ok && <> · верно: <b className="text-stone-200 font-normal">{ACTION_RU[sc.correctAction]}</b></>}
                       </span>
                     </div>
                     {!ok && <p className="text-xs text-stone-400 pl-8">{sc.explanation}</p>}

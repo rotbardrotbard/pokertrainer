@@ -30,9 +30,9 @@ const suitSizes = {
   lg: 'text-3xl',
 }
 
-// 4-цветная колода Suited: ♠ чёрный · ♥ #92000A · ♦ тёмно-серый · ♣ золото
-// (для светлой карты — затемнённое золото #a8842c, читаемое на белом фоне)
-const SUIT_TEXT = ['text-stone-900', 'text-[#92000A]', 'text-stone-500', 'text-[#a8842c]']
+// 4-цветная колода Suited: ♠ чёрный #000 (самый тёмный) · ♥ ярко-красный #DC2626 ·
+// ♦ тёмно-серый · ♣ светлое золото #D4AF37 — фирменное золото, как везде в интерфейсе
+const SUIT_TEXT = ['text-black', 'text-[#DC2626]', 'text-stone-500', 'text-gold']
 
 export function PlayingCard({ card, faceDown, empty, size = 'md', highlighted, dimmed, className }: PlayingCardProps) {
   if (empty && !card) {

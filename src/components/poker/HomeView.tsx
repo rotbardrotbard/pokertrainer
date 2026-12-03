@@ -322,7 +322,7 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
         })}
       </section>
 
-      {/* Донат: широкая золотая строка */}
+      {/* Донат: обычная строка без золотого выделения */}
       <section aria-label="Поддержка проекта">
         <button
           type="button"
@@ -332,7 +332,7 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
           }}
           className="w-full"
         >
-          <Card className="border-gold/40 bg-gradient-to-r from-gold/15 via-gold/8 to-transparent hover:border-gold/70 hover:from-gold/25 transition-all">
+          <Card className="border-border bg-card/80 hover:border-gold/40 hover:bg-card-soft/70 transition-all">
             <CardContent className="py-3.5 px-4 flex items-center justify-center gap-2.5">
               <Heart className="w-5 h-5 text-gold" />
               <span className="text-stone-50 text-sm font-normal">Поддержать Suited</span>

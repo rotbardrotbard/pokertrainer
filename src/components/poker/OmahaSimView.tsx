@@ -541,9 +541,26 @@ export function OmahaSimView({ variant, onBack, onOpenGto }: { variant: DoubleVa
                         {kindBadgeLabel(sc)}
                       </Badge>
                       <CardRow cards={sc.hero} size="sm" className="ml-1" />
-                      <span className="text-xs text-stone-500 ml-auto">
+                    </div>
+                    {sc.boards && (
+                      <div className="flex flex-col gap-1 pl-8">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-stone-500 w-12 shrink-0">Доска 1</span>
+                          <CardRow cards={sc.boards[0]} size="xs" />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-stone-500 w-12 shrink-0">Доска 2</span>
+                          <CardRow cards={sc.boards[1]} size="xs" />
+                        </div>
+                      </div>
+                    )}
+                    {/* правильный ответ виден сразу — у каждого вопроса */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-8">
+                      <span className="text-stone-500">
+                        Правильный ответ: <b className="font-normal text-stone-100">{ACTION_RU[sc.correctAction]}</b>
+                      </span>
+                      <span className="text-stone-500">
                         Ваш ответ: <b className={cn('font-normal', ok ? 'text-gold/80' : 'text-red-300')}>{given ? ACTION_RU[given] : '—'}</b>
-                        {!ok && <> · верно: <b className="text-stone-200 font-normal">{ACTION_RU[sc.correctAction]}</b></>}
                       </span>
                     </div>
                     {!ok && <p className="text-xs text-stone-400 pl-8">{sc.explanation}</p>}
