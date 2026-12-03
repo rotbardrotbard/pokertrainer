@@ -34,6 +34,12 @@ $AB eval "document.body.textContent.includes('Экзамен') && document.body.
 for i in $(seq 1 6); do
   $AB eval "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(Фолд|Колл|Рейз|Бет|Чек)/.test(x.textContent.trim())); if(b){b.click();return 'A'}return '-'})()" >/dev/null
   sleep 0.6
+  if [ $i -eq 1 ]; then
+    echo -n "Мгновенный вердикт после 1-го ответа: "
+    $AB eval "(() => { const t=document.body.textContent; const v=(t.includes('Верно!')||t.includes('Ошибка'))?'OK':'MISSING'; const ca=t.includes('Правильный ответ')?'OK':'MISSING'; const pb=document.querySelectorAll('.bg-gold,.bg-call').length; return 'вердикт: '+v+' · правильный ответ сразу: '+ca+' · сегментов бара (золото/серебро): '+pb })()"
+    echo -n "Счётчик бара: "
+    $AB eval "(document.body.textContent.match(/Верно: \\d+ · Ошибок: \\d+/)||['нет'])[0]"
+  fi
   $AB eval "(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Следующий вопрос'||x.textContent.trim()==='К результатам'); if(b){b.click();return 'N'}return '-'})()" >/dev/null
   sleep 0.5
 done
