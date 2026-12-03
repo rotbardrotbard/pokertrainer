@@ -3,10 +3,11 @@
 // Главная по прототипу «чёрное золото»: эмблема-клуб + Suited / POKER TRAINING,
 // две стат-карты (серия, точность), XP-бар уровня, сетка категорий 2×3,
 // широкая золотая строка доната и футер с игрой ответственно.
+import { useMemo, useState } from 'react'
 import { Flame, Zap, Sigma, Target, Percent, Swords, Layers, Grid3x3, Calculator, Trophy, Club, Copy, SquareStack, Shuffle, Dices, Compass, BookOpen, RotateCcw, CalendarDays, Medal, Users, Heart, ArrowLeft, ChevronRight } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
-import { TrainerId, useStats, accuracy, levelFor, effectiveStreak } from '@/store/stats'
+import { TrainerId, useStats, accuracy, levelFor, effectiveStreak, dayEntryTotals, DayEntry } from '@/store/stats'
 import { cn } from '@/lib/utils'
 
 export type ViewId = TrainerId | 'ranges' | 'calculator' | 'gto' | 'theory' | 'calendar' | 'achievements' | 'live' | 'donate' | 'home'
@@ -110,6 +111,34 @@ function plural(n: number, one: string, few: string, many: string): string {
   return many
 }
 
+/** Ключ дневного журнала 'YYYY-MM-DD' (совпадает с ключами dayLog в store) */
+function dayKeyOf(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Сумма ответов за диапазон дат включительно (локальные даты, включая границы) */
+function sumDayRange(dayLog: Record<string, DayEntry>, from: Date, to: Date): { attempts: number; correct: number } {
+  let attempts = 0
+  let correct = 0
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate())
+  const end = new Date(to.getFullYear(), to.getMonth(), to.getDate())
+  while (d <= end) {
+    const t = dayEntryTotals(dayLog[dayKeyOf(d)])
+    attempts += t.attempts
+    correct += t.correct
+    d.setDate(d.getDate() + 1)
+  }
+  return { attempts, correct }
+}
+
+/** Периоды карточки «Точность» на главной — переключаются нажатием по карточке */
+const ACC_PERIODS = [
+  'Точность сегодня',
+  'Точность на этой неделе',
+  'Точность в этом месяце',
+  'Точность за все время',
+] as const
+
 /** Золотой чип-иконка (эмблема категории/статуса) */
 function IconChip({ icon: Icon, size = 'md' }: { icon: typeof Zap; size?: 'md' | 'lg' }) {
   return (
@@ -167,6 +196,26 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
   const totalAttempts = Object.values(stats).reduce((a, t) => a + t.attempts, 0)
   const totalCorrect = Object.values(stats).reduce((a, t) => a + t.correct, 0)
   const overall = accuracy(totalCorrect, totalAttempts)
+
+  // точность за выбранный период: сегодня/неделя/месяц — по дневному журналу (тот же
+  // источник, что и в календаре), «за все время» — по общим итогам (как раньше)
+  const dayLog = useStats((s) => s.dayLog ?? {})
+  const [accPeriod, setAccPeriod] = useState(0)
+  const periodAcc = useMemo(() => {
+    if (accPeriod === 3) return { acc: overall, attempts: totalAttempts }
+    const nowD = new Date()
+    let range: { attempts: number; correct: number }
+    if (accPeriod === 0) {
+      range = dayEntryTotals(dayLog[dayKeyOf(nowD)])
+    } else if (accPeriod === 1) {
+      const mon = new Date(nowD)
+      mon.setDate(nowD.getDate() - ((nowD.getDay() + 6) % 7)) // понедельник текущей недели
+      range = sumDayRange(dayLog, mon, nowD)
+    } else {
+      range = sumDayRange(dayLog, new Date(nowD.getFullYear(), nowD.getMonth(), 1), nowD)
+    }
+    return { acc: accuracy(range.correct, range.attempts), attempts: range.attempts }
+  }, [accPeriod, dayLog, overall, totalAttempts])
 
   const cat = openCat ? CATEGORIES.find((c) => c.key === openCat) ?? null : null
 
@@ -242,18 +291,30 @@ export function HomeView({ onSelect, openCat, onOpenCat }: {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/80">
-          <CardContent className="p-4 flex items-start gap-3">
-            <IconChip icon={Target} />
-            <div className="min-w-0">
-              <p className="text-xs text-stone-400">Точность ответов</p>
-              <p className="text-2xl text-stone-50 mt-0.5">{overall === null ? '—' : `${overall}%`}</p>
-              <p className="text-[11px] text-stone-500 mt-0.5 whitespace-nowrap">
-                {totalAttempts} {plural(totalAttempts, 'ответ', 'ответа', 'ответов')}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <button
+          type="button"
+          onClick={() => setAccPeriod((p) => (p + 1) % ACC_PERIODS.length)}
+          className="text-left"
+          aria-label="Переключить период точности"
+        >
+          <Card className="border-border bg-card/80 hover:border-gold/40 hover:bg-card-soft/70 transition-all h-full">
+            <CardContent className="p-4 flex items-start gap-3">
+              <IconChip icon={Target} />
+              <div className="min-w-0">
+                <p className="text-xs text-stone-400">{ACC_PERIODS[accPeriod]}</p>
+                <p className="text-2xl text-stone-50 mt-0.5">{periodAcc.acc === null ? '—' : `${periodAcc.acc}%`}</p>
+                <p className="text-[11px] text-stone-500 mt-0.5 whitespace-nowrap">
+                  {periodAcc.attempts} {plural(periodAcc.attempts, 'ответ', 'ответа', 'ответов')}
+                </p>
+                <div className="flex gap-1 mt-1.5" aria-hidden="true">
+                  {ACC_PERIODS.map((_, i) => (
+                    <span key={i} className={cn('w-1.5 h-1.5 rounded-full', i === accPeriod ? 'bg-gold' : 'bg-stone-700')} />
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </button>
       </section>
 
       {/* Уровень: XP-бар, клик открывает достижения */}

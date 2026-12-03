@@ -2,7 +2,7 @@
 
 // Календарь занятий: статистика прохождения упражнений в привязке к дням.
 // Тепловая сетка месяца, сводка за месяц, детали выбранного дня и серия занятий.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, Flame, Info, Trophy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -52,12 +52,13 @@ function formatDateRu(sel: { y: number; m: number; d: number }): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-/** Цвет ячейки по числу ответов за день — золотая шкала из макета (5 уровней) */
+/** Цвет ячейки по числу ответов за день — золотая шкала (5 уровней).
+ *  Пустая ячейка светлее фона карточки — иначе карта активности сливается с ней. */
 function intensityClass(attempts: number): string {
-  if (attempts <= 0) return 'bg-stone-900/50 border-stone-800 text-stone-600'
-  if (attempts < 5) return 'bg-gold/15 border-gold/30 text-stone-100'
-  if (attempts < 15) return 'bg-gold/35 border-gold/45 text-stone-50'
-  if (attempts < 30) return 'bg-gold/60 border-gold/70 text-stone-950'
+  if (attempts <= 0) return 'bg-stone-800/70 border-stone-700/50 text-stone-500'
+  if (attempts < 5) return 'bg-gold/25 border-gold/40 text-stone-100'
+  if (attempts < 15) return 'bg-gold/45 border-gold/55 text-stone-50'
+  if (attempts < 30) return 'bg-gold/65 border-gold/75 text-stone-950'
   return 'bg-gold border-gold text-stone-950'
 }
 
@@ -83,6 +84,8 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
   const streak = useStats((s) => s.streak)
   const bestStreak = useStats((s) => s.bestStreak)
   const lastPlayedDate = useStats((s) => s.lastPlayedDate)
+  // общий итог по всем режимам — та же цифра, что на главном экране (для сверки с дневником)
+  const totalAttempts = useStats((s) => Object.values(s.stats ?? {}).reduce((a, t) => a + (t?.attempts ?? 0), 0))
   // серия с учётом «протухания»: после пропуска 2+ дней показываем 0, а не устаревшее значение
   const shownStreak = effectiveStreak(streak, lastPlayedDate)
 
@@ -92,6 +95,13 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
 
   const today = todayKey()
   const isCurrentMonth = cursor.y === now.getFullYear() && cursor.m === now.getMonth()
+
+  // годовая карта открывается на свежих неделях (справа), а не на пустом годе назад
+  const yearScrollRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = yearScrollRef.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [])
 
   function shiftMonth(delta: number) {
     setCursor((c) => {
@@ -221,12 +231,12 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
             <h2 className="text-base font-normal text-stone-100">Активность за год</h2>
             <span className="text-xs text-stone-500">{year.total.toLocaleString('ru-RU')} ответов за 12 месяцев</span>
           </div>
-          <div className="overflow-x-auto no-scrollbar pb-1">
+          <div ref={yearScrollRef} className="overflow-x-auto no-scrollbar pb-1">
             <div className="flex flex-col gap-1 min-w-max">
               {/* подписи месяцев над столбцами-недельками */}
               <div className="flex gap-[3px] text-[11px] text-stone-500 leading-none">
                 {year.weeks.map((w, i) => (
-                  <span key={`l${i}`} className="w-[11px] shrink-0 whitespace-nowrap">{w.label ?? ''}</span>
+                  <span key={`l${i}`} className="w-[12px] shrink-0 whitespace-nowrap">{w.label ?? ''}</span>
                 ))}
               </div>
               <div className="flex gap-[3px]">
@@ -239,7 +249,7 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
                         onClick={() => pickYearDay(c)}
                         disabled={c.future}
                         className={cn(
-                          'w-[11px] h-[11px] rounded-[3px] border shrink-0',
+                          'w-[12px] h-[12px] rounded-[3px] border shrink-0',
                           c.future ? 'opacity-0 pointer-events-none' : intensityClass(c.attempts),
                           !c.future && c.attempts > 0 && 'hover:ring-1 hover:ring-gold/60',
                           !c.future && c.key === today && 'ring-1 ring-gold/80',
@@ -255,6 +265,19 @@ export function CalendarView({ onBack }: { onBack: () => void }) {
             </div>
           </div>
           <p className="text-[11px] text-stone-500">Нажмите на день, чтобы открыть его детали в календаре месяца ниже</p>
+          <div className="flex items-center justify-end gap-1.5 text-[11px] text-stone-500">
+            <span>меньше</span>
+            {[0, 3, 8, 20, 40].map((n) => (
+              <span key={n} className={cn('w-3 h-3 rounded-sm border', intensityClass(n))} />
+            ))}
+            <span>больше</span>
+          </div>
+          {totalAttempts > year.total && (
+            <p className="text-[11px] text-stone-500 leading-relaxed">
+              Часть ответов накоплена до ведения дневника и в карту не попадает. Всего за всё время:{' '}
+              {totalAttempts.toLocaleString('ru-RU')} ответов — та же цифра, что на главном экране.
+            </p>
+          )}
         </CardContent>
       </Card>
 
