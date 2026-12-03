@@ -674,11 +674,11 @@ export function genVsRaiseScenario(): SimScenarioBase {
   }
 }
 
-/** Постфлоп: решение против ставки по эквити и пот-оддсам */
-export function genPostflopScenario(): SimScenarioBase {
+/** Постфлоп: решение против ставки по эквити и пот-оддсам. street — 3=флоп, 4=терн, 5=ривер (по умолчанию случайно флоп/терн). */
+export function genPostflopScenario(street?: 3 | 4 | 5): SimScenarioBase {
   const deck = shuffledDeck()
   const hero = [deck[0], deck[1]]
-  const boardN = Math.random() < 0.7 ? 3 : 4
+  const boardN = street ?? (Math.random() < 0.7 ? 3 : 4)
   const board = deck.slice(2, 2 + boardN)
   const villainRange = topPercentClasses(30)
   const combos = classesToCombos(villainRange)
@@ -708,8 +708,7 @@ export function genPostflopScenario(): SimScenarioBase {
   else if (equity >= required + 0.01) correctAction = 'call'
   else correctAction = 'fold'
 
-  const streetLabel = boardN === 3 ? 'Флоп' : 'Терн'
-  const street = boardN === 3 ? 'флоп' : 'терн'
+  const streetLabel = boardN === 3 ? 'Флоп' : boardN === 4 ? 'Терн' : 'Ривер'
   const betDesc = betMult === 0.5 ? 'половину банка' : betMult === 0.75 ? '3/4 банка' : 'размер банка'
   // рейз не превышает стек (100 bb) — раньше подпись доходила до «Рейз до 200 bb»
   const raiseTo = Math.min(Math.round(bet * 2.5), 100)
@@ -746,6 +745,41 @@ export function genSimScenario(): SimScenarioBase {
   if (r < 0.3) return genOpenScenario()
   if (r < 0.55) return genVsRaiseScenario()
   return genPostflopScenario()
+}
+
+// ============ Режим экзамена симулятора Holdem ============
+
+export type SimExamLength = 5 | 10 | 20
+
+/** Сценарий заданного типа (для экзамена). street — только для postflop (3=флоп, 4=терн, 5=ривер). */
+export function genSimScenarioOf(kind: 'open' | 'vsRaise' | 'postflop', street?: 3 | 4 | 5): SimScenarioBase {
+  if (kind === 'open') return genOpenScenario()
+  if (kind === 'vsRaise') return genVsRaiseScenario()
+  return genPostflopScenario(street)
+}
+
+/**
+ * Экзамен Holdem: сбалансированный набор раздач фиксированной длины.
+ * На каждые 5 вопросов — 1 открытие, 1 защита против рейза и по одному
+ * постфлоп-решению на флопе, терне и ривере. Порядок вопросов перемешан.
+ */
+export function genSimExam(length: SimExamLength): SimScenarioBase[] {
+  const per = length / 5
+  const plan: Array<{ kind: 'open' | 'vsRaise' | 'postflop'; street?: 3 | 4 | 5 }> = []
+  for (let i = 0; i < per; i++) {
+    plan.push(
+      { kind: 'open' },
+      { kind: 'vsRaise' },
+      { kind: 'postflop', street: 3 },
+      { kind: 'postflop', street: 4 },
+      { kind: 'postflop', street: 5 },
+    )
+  }
+  for (let i = plan.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[plan[i], plan[j]] = [plan[j], plan[i]]
+  }
+  return plan.map((p) => genSimScenarioOf(p.kind, p.street))
 }
 
 export function cardListText(cards: Card[]): string {
